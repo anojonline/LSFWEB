@@ -1,21 +1,25 @@
 ---
+import HeroNetwork from './HeroNetwork.astro';
 import Links from './Links.astro';
 import Icon from './Icon.astro';
 import { url } from '../lib/site';
 interface Props {
   eyebrow?: string; title: string; tagline?: string; sub?: string; big?: boolean; chips?: string[];
-  links?: { label: string; href: string }[]; live?: { text: string; href: string };
+  links?: { label: string; href: string }[]; network?: string[]; live?: { text: string; href: string };
 }
-const { eyebrow, title, tagline, sub, chips = [], links = [], live, big } = Astro.props;
+const { eyebrow, title, tagline, sub, chips = [], links = [], live, network, big } = Astro.props;
 ---
 <section class:list={['phero on-navy', { big }]}>
-  <div class="wrap">
+  <div class:list={["wrap", { "with-art": network }]}>
+    <div class="hero-text">
     {eyebrow && <p class="eyebrow">{eyebrow}</p>}
     <h1>{title}</h1>
     {tagline && <p class="tagline">{tagline}</p>}
     {sub && <p class="sub">{sub}</p>}
     {chips.length > 0 && <ul class="chips">{chips.map((c) => <li class:list={['chip', { live: c.startsWith('Live') }]}>{c}</li>)}</ul>}
     {links.length > 0 && <Links links={links} buttons />}
+    </div>
+    {network && <HeroNetwork labels={network} />}
   </div>
   {live && (
     <div class="hero-live"><div class="wrap">

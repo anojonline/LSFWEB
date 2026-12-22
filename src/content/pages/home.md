@@ -2,8 +2,9 @@
 title: Lanka Software Foundation
 description: Lanka Software Foundation builds open-source digital public infrastructure that governments use to deliver services and connect their agencies.
 hero:
-  eyebrow: Open Source for Connected Governments
   title: Building Digital Public Infrastructure for the World.
+  sub: Open Source for Connected Governments
+  network: [Registry, Customs, Licensing, Revenue, Health, Land]
   links:
     - label: Explore the products
       href: /products/
