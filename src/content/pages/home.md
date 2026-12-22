@@ -45,9 +45,29 @@ sections:
   - id: what-we-build
     eyebrow: What we build
     title: Digital Public Goods for connecting citizens, agencies and officials
-    block: products
-  - id: priorities
-    title: Every product, built around government priorities to serve the citizens
+    design: product-stack
+    groups:
+      - label: Delivery
+        title: Serve people
+        text: One door to every public service.
+        products:
+          - id: opensuperapp
+            text: Unified citizen services app with single sign-on
+      - label: Interoperability
+        title: Connect agencies
+        text: Many agencies, one government.
+        products:
+          - id: opennsw
+            text: Configuration-driven engine for national single windows and cross-agency services
+          - id: openndx
+            text: Federated, consent-aware national data exchange framework
+      - label: Collaboration
+        title: Equip officials
+        text: The state’s own workplace, on its own terms.
+        products:
+          - id: opengovmail
+            text: Sovereign email and collaboration suite
+    itemsTitle: Every product, built around government priorities to serve the citizens
     items:
       - title: Fast to deploy. Fast to change.
         text: Packaged to install quickly and extend as needs change.
