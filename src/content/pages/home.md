@@ -81,7 +81,7 @@ sections:
     eyebrow: Spotlight
     title: OpenNDX in action
     intro: One query from a consumer app is checked against policy and consent, then answered by the providers that hold the data.
-    layout: steps
+    design: ndx-exchange
     items:
       - title: One query
         text: A consumer app asks for the fields it needs, in one request to the Orchestration Engine (OE).

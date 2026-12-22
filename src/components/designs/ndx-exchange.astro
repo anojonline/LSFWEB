@@ -1,0 +1,270 @@
+---
+/* One OpenNDX exchange, step by step. The text of the five steps comes from the section's items. */
+import type { CollectionEntry } from 'astro:content';
+import Icon from '../Icon.astro';
+import Links from '../Links.astro';
+import { url } from '../../lib/site';
+interface Props { section: CollectionEntry<'pages'>['data']['sections'][number] }
+const { section: s } = Astro.props;
+if (s.items?.length !== 5) throw new Error('The ndx-exchange design needs exactly five items, one for each step');
+
+type Place = [x: number, y: number];
+interface Node { box: [number, number, number, number]; lsf?: boolean; icon?: [string, ...Place, number]; label?: [string, ...Place]; abbr?: [string, ...Place, number]; full?: [string, ...Place] }
+interface Layout { name: string; size: [number, number]; panel: [number, number, number, number]; caption: [...Place, 'middle' | 'start']; nodes: Record<string, Node>; paths: Record<string, string>; markers: Place[] }
+
+const layouts: Layout[] = [
+  {
+    name: 'wide', size: [640, 440], panel: [204, 4, 192, 432], caption: [300, 426, 'middle'],
+    nodes: {
+      consumer: { box: [10, 166, 100, 84], icon: ['mobile-screen', 46, 178, 28], label: ['Consumer app', 60, 234] },
+      citizen: { box: [10, 326, 100, 84], icon: ['person', 47, 338, 26], label: ['Citizen', 60, 394] },
+      pdp: { box: [220, 16, 160, 78], lsf: true, abbr: ['PDP', 300, 50, 24], full: ['Policy Decision Point', 300, 75] },
+      oe: { box: [220, 160, 160, 96], lsf: true, abbr: ['OE', 300, 207, 32], full: ['Orchestration Engine', 300, 234] },
+      ce: { box: [220, 326, 160, 78], lsf: true, abbr: ['CE', 300, 360, 24], full: ['Consent Engine', 300, 385] },
+      p1: { box: [486, 34, 140, 72], icon: ['database', 545, 44, 22], label: ['Civil registry', 556, 92] },
+      p2: { box: [486, 172, 140, 72], icon: ['database', 545, 182, 22], label: ['Tax authority', 556, 230] },
+      p3: { box: [486, 310, 140, 72], icon: ['database', 545, 320, 22], label: ['Land registry', 556, 368] },
+    },
+    paths: {
+      query: 'M110 208H220', pdp: 'M300 160V94', ce: 'M300 256V326', citizen: 'M220 368H110',
+      f1: 'M380 208C433 208 433 70 486 70', f2: 'M380 208H486', f3: 'M380 208C433 208 433 346 486 346',
+    },
+    markers: [[146, 208], [300, 127], [300, 291], [432, 208], [184, 208]],
+  },
+  {
+    name: 'tall', size: [400, 480], panel: [0, 118, 400, 192], caption: [14, 300, 'start'],
+    nodes: {
+      consumer: { box: [150, 12, 100, 76], icon: ['mobile-screen', 186, 21, 28], label: ['Consumer app', 200, 74] },
+      citizen: { box: [294, 12, 100, 76], icon: ['person', 331, 21, 26], label: ['Citizen', 344, 74] },
+      pdp: { box: [8, 166, 98, 64], lsf: true, abbr: ['PDP', 57, 206, 22] },
+      oe: { box: [150, 150, 100, 96], lsf: true, abbr: ['OE', 200, 209, 30] },
+      ce: { box: [295, 166, 98, 64], lsf: true, abbr: ['CE', 344, 206, 22] },
+      p1: { box: [6, 392, 124, 76], icon: ['database', 57, 404, 22], label: ['Civil registry', 68, 452] },
+      p2: { box: [138, 392, 124, 76], icon: ['database', 189, 404, 22], label: ['Tax authority', 200, 452] },
+      p3: { box: [270, 392, 124, 76], icon: ['database', 321, 404, 22], label: ['Land registry', 332, 452] },
+    },
+    paths: {
+      query: 'M200 88V150', pdp: 'M150 198H106', ce: 'M250 198H295', citizen: 'M344 166V88',
+      f1: 'M200 246C200 320 68 318 68 392', f2: 'M200 246V392', f3: 'M200 246C200 320 332 318 332 392',
+    },
+    markers: [[200, 106], [128, 198], [272, 198], [200, 332], [200, 132]],
+  },
+];
+const ticks = ['consumer', 'citizen', 'pdp', 'ce'];
+const packets: Record<string, [kind: string, radius: number]> = {
+  query: ['q', 7], check: ['q', 6], f1: ['q', 6], f2: ['q', 6], f3: ['q', 6], d1: ['d', 7], d2: ['d', 7], d3: ['d', 7], answer: ['a', 9],
+};
+const icon = (name: string) => `${url('/icons.svg')}#${name}`;
+---
+<section class="band" id={s.id}>
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">{s.eyebrow}</p><h2 class="h2">{s.title}</h2>{s.intro && <p class="sub">{s.intro}</p>}</div>
+    <div class="exchange">
+      <div class="stage">
+        {layouts.map((l) => (
+          <svg class={l.name} viewBox={`0 0 ${l.size.join(' ')}`} role="img" aria-label="OpenNDX data exchange: a consumer app sends one query to the Orchestration Engine, which checks the Policy Decision Point and the Consent Engine, fetches fields from each provider in parallel and returns one merged answer.">
+            <rect class="panel" x={l.panel[0]} y={l.panel[1]} width={l.panel[2]} height={l.panel[3]} rx="18" />
+            <text class="caption" x={l.caption[0]} y={l.caption[1]} text-anchor={l.caption[2]}>OPENNDX</text>
+            {Object.entries(l.paths).map(([k, d]) => <path class="wire" data-path={k} d={d} />)}
+            {l.markers.map(([x, y], n) => <g class="marker" data-marker={n}><circle cx={x} cy={y} r="11" /><text x={x} y={y + 4} text-anchor="middle">{n + 1}</text></g>)}
+            {Object.entries(l.nodes).map(([k, n]) => (
+              <g class:list={['node', { lsf: n.lsf }]} data-node={k}>
+                <rect x={n.box[0]} y={n.box[1]} width={n.box[2]} height={n.box[3]} rx="14" />
+                {n.icon && <use href={icon(n.icon[0])} x={n.icon[1]} y={n.icon[2]} width={n.icon[3]} height={n.icon[3]} />}
+                {n.label && <text class="label" x={n.label[1]} y={n.label[2]} text-anchor="middle">{n.label[0]}</text>}
+                {n.abbr && <text class="abbr" x={n.abbr[1]} y={n.abbr[2]} text-anchor="middle" font-size={n.abbr[3]}>{n.abbr[0]}</text>}
+                {n.full && <text class="full" x={n.full[1]} y={n.full[2]} text-anchor="middle">{n.full[0]}</text>}
+              </g>
+            ))}
+            {ticks.map((k) => {
+              const [x, y, w] = l.nodes[k].box;
+              return <g class="tick" data-tick={k} visibility="hidden"><circle cx={x + w - 6} cy={y + 2} r="12" /><use href={icon('circle-check')} x={x + w - 17} y={y - 9} width="22" height="22" /></g>;
+            })}
+            {Object.entries(packets).map(([k, [kind, r]]) => <circle class={`packet ${kind}`} data-packet={k} r={r} visibility="hidden" />)}
+          </svg>
+        ))}
+      </div>
+      <div>
+        <ol class="walk">
+          {s.items.map((step, n) => <li><button type="button"><span class="n">{n + 1}</span><b>{step.title}</b><span class="d">{step.text}</span></button></li>)}
+        </ol>
+        <div class="controls" hidden>
+          <button type="button" class="play"><Icon name="pause" /><Icon name="play" /><span>Pause</span></button>
+          <span>Pick a step to see it on its own.</span>
+        </div>
+      </div>
+    </div>
+    {s.links && <Links links={s.links} />}
+  </div>
+</section>
+
+<style>
+  .exchange { display: grid; gap: clamp(1.25rem, 3vw, 2.5rem); grid-template-columns: minmax(0, 1fr); align-items: center; }
+  @media (min-width: 980px) { .exchange { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+  .stage { container-type: inline-size; padding: clamp(.75rem, 2vw, 1.5rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  svg.wide, svg.tall { width: 100%; height: auto; margin-inline: auto; }
+  svg.wide { display: none; max-width: 640px; }
+  svg.tall { display: block; max-width: 440px; }
+  @container (min-width: 520px) { svg.wide { display: block; } svg.tall { display: none; } }
+
+  .panel { fill: var(--well); }
+  .caption { fill: var(--muted); font: 700 11px var(--font-head); letter-spacing: .1em; }
+  .wire { fill: none; stroke: var(--line-strong); stroke-width: 2; }
+  .node rect { fill: var(--bg); stroke: var(--blue); stroke-width: 2; transition: fill .25s; }
+  .node.lsf rect { stroke: var(--accent); }
+  .node use { fill: var(--blue); transition: fill .25s; }
+  .node text { transition: fill .25s; }
+  .label { fill: var(--head); font: 600 13px var(--font-head); }
+  .abbr { fill: var(--head); font-family: var(--font-head); font-weight: 700; letter-spacing: .02em; }
+  .full { fill: var(--muted); font: 500 12.5px var(--font-body); }
+  .node.on rect { fill: var(--blue-ink); }
+  .node.on :is(use, .label) { fill: var(--bg); }
+  .node.lsf.on rect { fill: var(--accent); }
+  .node.lsf.on text { fill: var(--on-accent); }
+  .marker circle { fill: var(--bg); stroke: var(--line-strong); stroke-width: 1.5; transition: fill .2s; }
+  .marker text { fill: var(--muted); font: 700 11px var(--font-head); }
+  .marker.on circle { fill: var(--blue-ink); stroke: var(--blue-ink); }
+  .marker.on text { fill: var(--bg); }
+  .tick circle { fill: var(--bg); }
+  .tick use { fill: var(--blue); }
+  .packet.q { fill: var(--head); }
+  .packet.d { fill: var(--blue); }
+  .packet.a { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+
+  .walk { display: grid; gap: .35rem; }
+  .walk button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .15rem .8rem; width: 100%; padding: .7rem .85rem; border: 1.5px solid transparent; border-radius: 12px; text-align: left; transition: background-color .2s, border-color .2s; }
+  .walk button:hover { background: var(--card); }
+  .walk button[aria-current] { background: var(--card); border-color: var(--line-strong); }
+  .n { grid-row: span 2; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--well); color: var(--muted); font: 700 .85rem/1 var(--font-head); }
+  [aria-current] .n { background: var(--blue-ink); color: var(--bg); }
+  .walk b { font: 600 1rem/1.3 var(--font-head); color: var(--head); }
+  .d { font-size: .9rem; line-height: 1.45; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .75rem; padding-left: .85rem; color: var(--muted); font-size: .875rem; }
+  .controls[hidden] { display: none; }
+  .play { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .6rem .9rem; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--head); font: 600 .88rem/1 var(--font-head); }
+  .play:hover { border-color: var(--head); }
+  .play :global(.ic:nth-child(2)), .play[data-paused] :global(.ic:first-child) { display: none; }
+  .play[data-paused] :global(.ic:nth-child(2)) { display: block; }
+</style>
+
+<script>
+  const DURATION = [2.4, 2.8, 3.8, 3.2, 2.6]; // seconds for each step
+  const HOLD = 1.6; // rest on the finished picture before starting again
+  const BEST = [0.45, 0.62, 0.56, 0.7, 0.5]; // the most telling moment of each step, shown when paused
+  const starts = DURATION.map((_, i) => DURATION.slice(0, i).reduce((a, b) => a + b, 0));
+  const total = starts[4] + DURATION[4] + HOLD;
+
+  /** Eased progress between two moments of a step, or null outside them */
+  const between = (u: number, a: number, b: number) => {
+    if (u < a || u > b) return null;
+    const x = (u - a) / (b - a);
+    return x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+  };
+
+  function start(root: HTMLElement) {
+    const stage = root.querySelector<HTMLElement>('.stage')!;
+    const steps = [...root.querySelectorAll<HTMLButtonElement>('.walk button')];
+    const play = root.querySelector<HTMLButtonElement>('.play')!;
+    let time = 0, playing = false, visible = true, last = 0, frame = 0;
+
+    // The stage shows the wide or the tall drawing, depending on its width
+    const shown = () => [...stage.querySelectorAll('svg')].find((x) => x.getClientRects().length);
+    let svg = shown();
+
+    const part = <T extends SVGElement>(kind: string, name: string) => svg!.querySelector<T>(`[data-${kind}="${name}"]`)!;
+    const light = (name: string, on: boolean) => part('node', name).classList.toggle('on', on);
+    const tick = (name: string, on: boolean) => part('tick', name).setAttribute('visibility', on ? 'visible' : 'hidden');
+    const move = (packet: string, path: string, f: number | null, back = false) => {
+      if (f === null) return;
+      const line = part<SVGPathElement>('path', path), at = line.getPointAtLength(line.getTotalLength() * (back ? 1 - f : f));
+      const dot = part('packet', packet);
+      dot.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`);
+      dot.setAttribute('visibility', 'visible');
+    };
+
+    function draw() {
+      if (!svg) return;
+      const found = DURATION.findIndex((d, i) => time < starts[i] + d);
+      const step = found < 0 ? 5 : found; // 5: finished
+      const u = step === 5 ? 1 : (time - starts[step]) / DURATION[step];
+      const past = (n: number, at: number) => step > n || (step === n && u >= at);
+      svg.querySelectorAll('.node').forEach((n) => n.classList.remove('on'));
+      svg.querySelectorAll('.packet').forEach((p) => p.setAttribute('visibility', 'hidden'));
+      tick('pdp', past(1, 0.6));
+      tick('citizen', past(2, 0.55));
+      tick('ce', past(2, 0.8));
+      tick('consumer', past(4, 0.8));
+
+      if (step === 0) {
+        light('consumer', u < 0.2);
+        light('oe', u >= 0.8);
+        move('query', 'query', between(u, 0.1, 0.8));
+      } else if (step === 1) {
+        light('pdp', u >= 0.4 && u < 0.72);
+        light('oe', u < 0.08 || u > 0.95);
+        move('check', 'pdp', between(u, 0.05, 0.4));
+        move('check', 'pdp', between(u, 0.65, 0.95), true);
+      } else if (step === 2) {
+        light('ce', (u >= 0.24 && u < 0.3) || (u >= 0.78 && u < 0.84));
+        light('citizen', u >= 0.48 && u < 0.62);
+        light('oe', u > 0.97);
+        move('check', 'ce', between(u, 0.02, 0.24));
+        move('check', 'citizen', between(u, 0.28, 0.48));
+        move('check', 'citizen', between(u, 0.6, 0.78), true);
+        move('check', 'ce', between(u, 0.8, 0.98), true);
+      } else if (step === 3) {
+        light('oe', u < 0.05 || u > 0.95);
+        for (const n of [1, 2, 3]) {
+          light(`p${n}`, u >= 0.4 && u < 0.8);
+          move(`f${n}`, `f${n}`, between(u, 0.03, 0.4));
+          move(`d${n}`, `f${n}`, between(u, 0.58, 0.95), true);
+        }
+      } else if (step === 4) {
+        light('oe', u < 0.2);
+        light('consumer', u >= 0.78);
+        move('answer', 'query', between(u, 0.18, 0.78), true);
+      } else {
+        light('consumer', true);
+      }
+
+      const current = Math.min(step, 4);
+      svg.querySelectorAll('.marker').forEach((m, i) => m.classList.toggle('on', i === current));
+      steps.forEach((b, i) => (i === current ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+    }
+
+    const run = (now: number) => {
+      time = (time + (last ? Math.min(0.25, (now - last) / 1000) : 0)) % total;
+      last = now;
+      draw();
+      frame = requestAnimationFrame(run);
+    };
+    const update = () => {
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (playing && visible) frame = requestAnimationFrame(run);
+    };
+    const setPlaying = (on: boolean) => {
+      playing = on;
+      play.toggleAttribute('data-paused', !on);
+      play.querySelector('span')!.textContent = on ? 'Pause' : 'Play';
+      update();
+    };
+
+    play.addEventListener('click', () => {
+      if (!playing && time >= total - 0.05) time = 0;
+      setPlaying(!playing);
+    });
+    steps.forEach((b, i) => b.addEventListener('click', () => {
+      time = starts[i] + (playing ? 0.01 : DURATION[i] * BEST[i]);
+      draw();
+    }));
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) time = total - 0.01;
+    new ResizeObserver(() => { svg = shown(); draw(); }).observe(stage);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(stage);
+    root.querySelector<HTMLElement>('.controls')!.hidden = false;
+    setPlaying(!still);
+  }
+  document.querySelectorAll<HTMLElement>('.exchange').forEach(start);
+</script>
