@@ -1,5 +1,6 @@
 name: OpenSuperApp
 order: 4
+icon: mobile-screen
 summary: One app, one sign-in, many services
 github: https://github.com/opensuperapp
 chips:

@@ -15,7 +15,7 @@ for (const [file, text] of html) {
     const target = path ? path.slice(base.length) : file;
     const page = target === '' || target.endsWith('/') ? `${target}index.html` : target;
     if (!existsSync(join('dist', decodeURIComponent(page)))) problems.push(`${file}: ${raw} does not exist`);
-    else if (hash && !html.get(page)?.includes(`id="${hash}"`)) problems.push(`${file}: ${raw} has no matching section`);
+    else if (hash && !(html.get(page) ?? readFileSync(join('dist', page), 'utf8')).includes(`id="${hash}"`)) problems.push(`${file}: ${raw} has no matching section`);
   }
 }
 if (problems.length) { console.error(problems.join('\n')); console.error(`\n${problems.length} broken links`); process.exit(1); }

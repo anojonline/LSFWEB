@@ -1,6 +1,7 @@
 ---
 name: Trade single window
 order: 1
+icon: route
 title: One application for every agency that approves a trade.
 product: opennsw
 points:

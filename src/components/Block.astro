@@ -50,7 +50,7 @@ const productName = (id: string) => products.find((p) => p.id === id)?.data.name
 
 {(name === 'leadership' || name === 'fellows' || name === 'trustees' || name === 'directors') && <People group={name} />}
 
-{name === 'projects' && <Items items={projects.map((p) => ({ label: p.data.project!.years, title: p.data.title, text: p.data.project!.card, href: `/${p.id}/` }))} />}
+{name === 'projects' && <Items heading="h2" items={projects.map((p) => ({ label: p.data.project!.years, title: p.data.title, text: p.data.project!.card, href: `/${p.id}/` }))} />}
 
 {name === 'contact' && (
   <dl class="facts">

@@ -1,6 +1,7 @@
 ---
 name: Corporate email and collaboration
 order: 5
+icon: user-tie
 title: Business email your company owns.
 product: opengovmail
 points:

@@ -2,8 +2,10 @@
 import { Image } from 'astro:assets';
 import logoWhite from '../assets/brand/logoWhite.png';
 import Links from './Links.astro';
-import { EMAIL, navigation, url } from '../lib/site';
+import { EMAIL, GITHUB, navigation, url } from '../lib/site';
 const { groups, legal } = await navigation();
+const [products, solutions, ...rest] = groups;
+const touch = { label: 'Get in Touch', links: [{ label: 'Talk to us', href: '/talk-to-us/' }, { label: 'LSF on GitHub', href: GITHUB }] };
 ---
 <footer class="site-footer on-navy">
   <div class="wrap">
@@ -12,12 +14,33 @@ const { groups, legal } = await navigation();
       <Links buttons links={[{ label: 'Talk to us', href: '/talk-to-us/' }]} />
     </div>
     <nav class="footer-cols" aria-label="Footer">
-      {groups.map((g) => <div><h3>{g.label}</h3><ul>{g.links.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}</ul></div>)}
+      {[products, solutions, touch, ...rest].map((g) => <div><h3>{g.label}</h3><ul>{g.links.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}</ul></div>)}
     </nav>
     <div class="footer-bottom">
       <Image src={logoWhite} alt="Lanka Software Foundation" height={56} />
       <p>A non-profit company limited by guarantee, building open source in Sri Lanka since 2003.</p>
-      <ul>{legal.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}<li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li></ul>
+      <ul>{legal.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}</ul>
+      <div class="email-line">
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <button class="copy-btn" type="button" data-copy={EMAIL} aria-label="Copy email address"><span aria-hidden="true">Copy</span></button>
+        <span class="sr-only" role="status"></span>
+      </div>
     </div>
   </div>
 </footer>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+    const label = btn.querySelector('span')!;
+    const status = btn.parentElement!.querySelector('[role="status"]')!;
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      let done = true;
+      try { await navigator.clipboard.writeText(btn.dataset.copy!); } catch { done = false; }
+      if (!done) getSelection()?.selectAllChildren(btn.previousElementSibling!); // ready to copy by hand
+      label.textContent = done ? 'Copied' : 'Selected';
+      status.textContent = done ? 'Email address copied' : 'Email address selected';
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { label.textContent = 'Copy'; status.textContent = ''; }, 2500);
+    });
+  });
+</script>
