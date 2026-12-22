@@ -1,0 +1,139 @@
+---
+/* Try the two settings that decide which fields of a record an app receives */
+import type { CollectionEntry } from 'astro:content';
+import Items from '../Items.astro';
+import MenuIcon from '../MenuIcon.astro';
+interface Props { section: CollectionEntry<'pages'>['data']['sections'][number] }
+const { section: s } = Astro.props;
+const record = s.record;
+if (!record) throw new Error('The field-access design needs "record" in the content file');
+
+const rules = [
+  { grant: false, consent: false, kind: 'Public', who: 'Any app', rule: 'Public' },
+  { grant: false, consent: true, kind: 'Restricted', who: 'Any app, with consent', rule: 'Needs consent' },
+  { grant: true, consent: false, kind: 'Restricted', who: 'Granted apps only', rule: 'Needs an app grant' },
+  { grant: true, consent: true, kind: 'Restricted', who: 'Granted apps, with consent', rule: 'Needs an app grant and consent' },
+];
+const ruleOf = (f: { grant: boolean; consent: boolean }) => rules.findIndex((r) => r.grant === f.grant && r.consent === f.consent);
+const needs = (x: { grant: boolean; consent: boolean }) => [x.grant && 'grant', x.consent && 'consent'].filter(Boolean).join(' ');
+const open = record.fields.filter((f) => !needs(f)).length;
+---
+<section class="band" id={s.id}>
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">{s.eyebrow}</p><h2 class="h2">{s.title}</h2><p class="sub">{s.intro}</p></div>
+    <div class="access">
+      <div class="panel">
+        <h3 class="eyebrow">Try it</h3>
+        <div class="switches">
+          <button type="button" role="switch" aria-checked="false" data-setting="grant"><span class="track" aria-hidden="true"></span>App has a grant</button>
+          <button type="button" role="switch" aria-checked="false" data-setting="consent"><span class="track" aria-hidden="true"></span>Citizen consented</button>
+        </div>
+        <div class="head"><span>{record.label}</span><span>App receives</span></div>
+        <ul>
+          {record.fields.map((f) => (
+            <li><button type="button" class="field" aria-pressed="false" data-needs={needs(f)} data-rule={ruleOf(f)}>
+              <b>{f.name}</b><span class="rule">{rules[ruleOf(f)].rule}</span>
+              <span class="result yes" hidden={Boolean(needs(f))}><MenuIcon name="circle-check" />Returned</span>
+              <span class="result no" hidden={!needs(f)}><MenuIcon name="lock" />Withheld</span>
+            </button></li>
+          ))}
+        </ul>
+        <p class="summary" role="status"><b>{open} of {record.fields.length} fields returned.</b> <span>The app has no grant, and no consent has been given.</span></p>
+      </div>
+      <div>
+        <div class="matrix" role="group" aria-label="Access rules by app grant and consent">
+          <span></span><span class="axis">No consent needed</span><span class="axis">Consent required</span>
+          {rules.map((r, i) => (
+            <Fragment>
+              {i % 2 === 0 && <span class="axis side">{i ? 'App grant required' : 'No app grant'}</span>}
+              <div class:list={['cell', { open: !needs(r) }]} data-needs={needs(r)} data-cell={i}>
+                <span class="kind-label">{r.kind}</span><b>{r.who}</b>
+                <span class="chips">{record.fields.filter((f) => ruleOf(f) === i).map((f) => <span data-name={f.name}>{f.name}</span>)}</span>
+              </div>
+            </Fragment>
+          ))}
+        </div>
+        <dl><dt>App grant</dt><dd>{record.grant}</dd><dt>Consent</dt><dd>{record.consent}</dd></dl>
+      </div>
+    </div>
+    {s.items && <div class="notes"><Items items={s.items} /></div>}
+  </div>
+</section>
+
+<style>
+  .access { display: grid; gap: clamp(1.5rem, 3vw, 2rem); align-items: start; }
+  @media (min-width: 940px) { .access { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .panel { display: grid; gap: 1rem; padding: clamp(1rem, 2.4vw, 1.5rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  .switches { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+  .switches button { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 500; color: var(--head); }
+  .track { position: relative; width: 2.6rem; height: 1.45rem; border-radius: 1rem; background: var(--faint); transition: background-color .15s; }
+  .track::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--bg); transition: transform .15s; }
+  [aria-checked="true"] .track { background: var(--blue-ink); }
+  [aria-checked="true"] .track::after { transform: translateX(1.15rem); }
+  .head { display: flex; justify-content: space-between; gap: 1rem; padding: 0 .85rem; color: var(--muted); font: 600 .8rem/1.3 var(--font-head); }
+  ul { display: grid; gap: .4rem; }
+  .field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem 1rem; align-items: center; width: 100%; padding: .7rem .85rem; border: 1.5px solid transparent; border-radius: 12px; background: var(--bg); text-align: left; transition: border-color .15s; }
+  .field:hover { border-color: var(--line-strong); }
+  .field[aria-pressed="true"] { border-color: var(--head); }
+  .field b { font: 600 1rem/1.3 var(--font-head); color: var(--head); }
+  .rule { grid-column: 1; font-size: .875rem; color: var(--muted); }
+  .result { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .7rem; border: 1.5px solid transparent; border-radius: 999px; font: 600 .8rem/1 var(--font-head); }
+  .result[hidden] { display: none; }
+  .yes { background: var(--blue-ink); color: var(--bg); }
+  .no { border: 1.5px dashed var(--line-strong); color: var(--muted); }
+  .summary { color: var(--muted); font-size: .9375rem; }
+  .summary b { color: var(--head); }
+  .matrix { display: grid; grid-template-columns: auto repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .axis { display: grid; place-items: center; color: var(--muted); font: 600 .8rem/1.3 var(--font-head); text-align: center; }
+  .side { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .cell { display: grid; gap: .3rem; align-content: start; min-height: 136px; padding: .95rem; border: 2px dashed var(--line-strong); border-radius: 14px; background: var(--card); outline: 3px solid transparent; outline-offset: 2px; transition: border-color .2s, outline-color .2s; }
+  .cell.open { border-style: solid; border-color: var(--blue); }
+  .cell.selected { outline-color: var(--head); }
+  .cell b { font: 600 1rem/1.3 var(--font-head); color: var(--head); }
+  .kind-label { font: 600 .8rem/1.3 var(--font-head); color: var(--muted); }
+  .open .kind-label { color: var(--blue-ink); }
+  .chips { gap: .3rem; margin-top: .35rem; }
+  .chips span { padding: .35rem .55rem; border-radius: 999px; background: var(--well); color: var(--muted); font-size: .8rem; line-height: 1; transition: background-color .2s, color .2s; }
+  .chips span.on { background: var(--head); color: var(--bg); }
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1rem; margin-top: 1.25rem; font-size: .9375rem; }
+  dt { font: 600 .9375rem/1.65 var(--font-head); color: var(--head); }
+  dd { color: var(--muted); }
+  .notes { margin-top: 2rem; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.access').forEach((root) => {
+    const all = <T extends HTMLElement>(q: string) => [...root.querySelectorAll<T>(q)];
+    const switches = all('[data-setting]'), fields = all('.field');
+    const allowed = (el: HTMLElement, on: Set<string>) => el.dataset.needs!.split(' ').every((n) => !n || on.has(n));
+
+    const update = () => {
+      const on = new Set(switches.filter((b) => b.ariaChecked === 'true').map((b) => b.dataset.setting!));
+      const picked = fields.find((f) => f.ariaPressed === 'true');
+      let returned = 0;
+      for (const f of fields) {
+        const yes = allowed(f, on);
+        if (yes) returned++;
+        f.querySelector<HTMLElement>('.yes')!.hidden = !yes;
+        f.querySelector<HTMLElement>('.no')!.hidden = yes;
+      }
+      for (const c of all('.cell')) {
+        c.classList.toggle('open', allowed(c, on));
+        c.classList.toggle('selected', c.dataset.cell === picked?.dataset.rule);
+      }
+      for (const chip of all('[data-name]')) chip.classList.toggle('on', chip.dataset.name === picked?.querySelector('b')!.textContent);
+      root.querySelector('.summary b')!.textContent = `${returned} of ${fields.length} fields returned.`;
+      root.querySelector('.summary span')!.textContent = `${on.has('grant') ? 'The app holds a grant' : 'The app has no grant'}, and ${on.has('consent') ? 'the citizen has consented.' : 'no consent has been given.'}`;
+    };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest('button');
+      if (!b) return;
+      if (b.dataset.setting) b.ariaChecked = String(b.ariaChecked !== 'true');
+      else {
+        const pick = b.ariaPressed !== 'true';
+        fields.forEach((f) => { f.ariaPressed = String(f === b && pick); });
+      }
+      update();
+    });
+  });
+</script>

@@ -59,12 +59,19 @@ sections:
   - id: access
     eyebrow: Access control
     title: Access is controlled field by field
+    design: field-access
     intro: 'Two settings on each field decide who may receive it: whether the app needs a grant, and whether the citizen must consent. Both can change as policy evolves.'
+    record:
+      label: One person’s record, for illustration
+      fields:
+        - { name: Name, grant: false, consent: false }
+        - { name: Date of birth, grant: true, consent: false }
+        - { name: Address, grant: false, consent: true }
+        - { name: Photo, grant: false, consent: true }
+        - { name: Income, grant: true, consent: true }
+      grant: An organisation-level permission for a specific app to ask for specific data.
+      consent: The individual citizen’s permission for one specific request.
     items:
-      - title: App grant
-        text: An organisation-level permission for a specific app to ask for specific data.
-      - title: Consent
-        text: The individual citizen’s permission for one specific request.
       - title: Real-time checks
         text: 'Each request is evaluated as it arrives: who is asking, and why.'
       - title: Custodianship, two models
