@@ -1,0 +1,234 @@
+name: OpenNDX
+order: 2
+summary: Consent-based data exchange between organisations
+github: https://github.com/OpenNDX
+chips:
+  - Apache-2.0
+  - v0.7.0 · pre-1.0
+  - 'Live in Sri Lanka: Digital Economy Sandbox'
+  - 'Reference: Farajaland demo'
+hero:
+  title: Share data between organisations without moving it.
+  sub: A federated, policy-driven data exchange with field-level control, consent and audit built in.
+why:
+  - A citizen applying for a passport should not have to carry a birth certificate from one office to another. The registry that issued it can answer directly, if the law allows it and the citizen agrees.
+  - OpenNDX makes that exchange routine. An app sends one query; OpenNDX checks which fields that app may see, asks the citizen where consent is needed, fetches each field from the agency that holds it and returns one answer. The data stays with the agency that owns it.
+  - 'The same exchange works for any group of organisations that must share data under clear rules: the companies of a conglomerate sharing customer data with consent, or banks, insurers and hospitals that need each other’s records.'
+capabilities:
+  - title: Data stays at the source
+    text: OpenNDX stores policies, consents and registrations. The records stay with the organisations that hold them.
+    insteadOf: Copying registries into a central data lake.
+  - title: One query, many providers
+    text: A single GraphQL query is split, fetched from each provider in parallel and returned as one answer.
+    insteadOf: A separate integration for every pair of organisations.
+  - title: Field-level access
+    text: Each app is granted specific fields, with an expiry date, and grants can be revoked.
+    insteadOf: All-or-nothing API keys that never expire.
+  - title: Consent built in
+    text: Restricted fields need the person’s approval, which they can give, refuse or revoke in the consent portal.
+    insteadOf: Consent on paper, or not at all.
+  - title: Every exchange on record
+    text: Each request, policy check, consent check and provider fetch is logged with field names, never values.
+    insteadOf: Integration logs scattered across systems.
+  - title: Exceptions with a legal basis
+    text: Where the law allows access without consent, the bypass is recorded with its legal basis and an expiry.
+    insteadOf: Informal workarounds nobody can audit later.
+  - title: One master schema
+    text: Consumers navigate one simple data model; each agency’s own schema stays hidden behind it.
+    insteadOf: Learning every agency’s data structures.
+  - title: Every agency can join
+    text: Agencies with GraphQL connect directly; others use an adapter, a new API, or a portal to answer on demand.
+    insteadOf: Waiting until every agency has modern APIs.
+sections:
+  - id: step-by-step
+    eyebrow: In motion
+    title: One exchange, step by step
+    layout: steps
+    items:
+      - title: One query
+        text: A consumer app asks for the fields it needs, in one request to the Orchestration Engine (OE).
+      - title: Policy check
+        text: The Policy Decision Point (PDP) confirms the app may see each field, and flags fields that need consent.
+      - title: Consent check
+        text: The Consent Engine (CE) checks the citizen’s consent. If it is missing, the citizen approves in the consent portal.
+      - title: Parallel fetch
+        text: The OE asks each provider for only its own fields, all at once.
+      - title: One answer
+        text: The OE merges the fields into one response. The data stays with the providers.
+  - id: access
+    eyebrow: Access control
+    title: Access is controlled field by field
+    intro: 'Two settings on each field decide who may receive it: whether the app needs a grant, and whether the citizen must consent. Both can change as policy evolves.'
+    items:
+      - title: App grant
+        text: An organisation-level permission for a specific app to ask for specific data.
+      - title: Consent
+        text: The individual citizen’s permission for one specific request.
+      - title: Real-time checks
+        text: 'Each request is evaluated as it arrives: who is asking, and why.'
+      - title: Custodianship, two models
+        text: Access rules are set either by the agency that holds the data or by a central authority.
+      - title: Consent, two ways
+        text: Self-service on any connected device, or assisted by a designated agent, authorised by a one-time password, for people without one.
+  - id: joining
+    eyebrow: Joining the exchange
+    title: Any agency can join at its current readiness
+    intro: Agencies connect with the systems they have today, and one master schema names the authoritative source for each item.
+    items:
+      - title: Connect directly
+        text: OpenNDX calls the agency’s GraphQL API directly.
+        label: Has GraphQL APIs
+      - title: Lightweight adapter
+        text: Translates GraphQL to the agency’s existing APIs.
+        label: Has APIs, not GraphQL
+      - title: Build an API
+        text: Built over the existing database.
+        label: Digital data, no APIs
+      - title: Answer on demand
+        text: Staff answer each request through a portal.
+        label: No digital data
+    note: Any tool that serves GraphQL can be the integration layer, so agencies use the tools they already have.
+  - id: authoritative-source
+    title: One authoritative source per item
+    paragraphs:
+      - Several agencies may hold the same item. The administrator designs the master schema, resolves duplicates and names the authoritative source for each item, with fallbacks if it is down. Cleaning and transforming values stays at source.
+getStarted:
+  tryIt:
+    - title: Farajaland reference implementation
+      text: A fictional country’s registries and passport app, wired through OpenNDX.
+      href: https://github.com/OpenNDX/openndx-farajaland
+    - title: Run it on one machine
+      text: Docker Compose brings the whole product up locally; the walkthrough goes from setup to a query that returns data.
+      href: https://openndx.github.io/openndx/dev/walkthrough/
+  requirements:
+    - Kubernetes with Helm in production, or Docker Compose to try it
+    - PostgreSQL
+    - An OpenID Connect identity provider (ThunderID by default)
+    - 'Optional: an OpenTelemetry collector for traces and audit records'
+    - Data providers reachable over GraphQL, or through a REST or SOAP adapter
+  steps:
+    - title: Register the members
+      text: Agencies join as providers or consumers; providers publish the fields they hold.
+    - title: Grant access field by field
+      text: Each app gets only the fields it needs, with an expiry; restricted fields need consent.
+    - title: Go live
+      text: Apps send one query, citizens approve consent, and providers answer in parallel.
+  rollout:
+    - title: Proof of concept
+      text: The Farajaland demo, or your registries on mock data
+    - title: Pilot
+      text: One consumer app and two or three providers, with real consent
+    - title: National scale
+      text: Members join the exchange on a published schedule
+  rolloutNote: Lengths depend on scope.
+technology:
+  intro: A data plane answers queries and a control plane manages members, schemas, apps and access grants. The records themselves never land in OpenNDX.
+  flowTitle: Checked, consented, fetched and merged in a single pass
+  flow:
+    - title: Send one GraphQL query
+      text: The app asks for exactly the fields it needs, through the API gateway.
+    - title: Map fields to sources
+      text: The master schema names the authoritative provider for each field.
+    - title: Check policy per field
+      text: The Policy Engine confirms the app may ask for each field.
+    - title: Approve consent, if needed
+      text: For restricted fields, the citizen approves the request in the consent portal.
+    - title: Fetch in parallel and merge
+      text: Each provider answers for its own fields, and the Orchestration Engine merges them.
+    - title: Receive one answer
+      text: The app gets one response holding only the fields it was allowed, with a trace ID.
+  layers:
+    - label: Who asks
+      items:
+        - title: Consumer apps
+          text: Agency apps, authenticated with OAuth 2.0 client credentials
+        - title: Citizens
+          text: Approve, refuse or revoke consent in the Consent Portal
+        - title: Operators
+          text: Register members, schemas and apps with the ondx CLI
+    - label: OpenNDX
+      items:
+        - title: Orchestration Engine
+          text: One GraphQL endpoint; splits the query and merges the answer
+        - title: Policy Decision Point
+          text: Per-field grants for each app, with expiry
+        - title: Consent Engine
+          text: Consent records with approval, expiry and revocation
+        - title: Portal Backend
+          text: Management API for members, schemas and apps
+    - label: Who answers
+      items:
+        - title: Data providers
+          text: Each agency serves its own fields over GraphQL, or through an adapter for REST or SOAP; mutual TLS supported
+    - label: Shared services
+      items:
+        - title: ThunderID
+          text: App credentials and citizen sign-in
+        - title: OpenTelemetry
+          text: Audit events and traces to your observability stack
+        - title: PostgreSQL
+          text: Policies, consents and registrations only
+  caption: Policy decides whether an organisation may ask. Consent decides whether the person has agreed. The orchestrator checks both before it calls any provider, and the data itself never lands in OpenNDX.
+  specs:
+    - title: API
+      items:
+        - One GraphQL endpoint for consumers
+        - Parallel sub-queries with merged results
+        - A trace ID on every request
+    - title: Policy
+      items:
+        - Per-field access grants for each application, with expiry and revocation
+        - Fields flagged as needing an allow-list, consent or both
+    - title: Consent
+      items:
+        - Approve, reject and revoke, in a citizen-facing Consent Portal
+        - Consent durations from one hour to 30 days
+        - Consent bypass only with a recorded legal basis and expiry
+    - title: Security
+      items:
+        - OAuth 2.0 client credentials for apps, issued by ThunderID
+        - Mutual TLS to providers
+        - Kubernetes network policies in the Helm chart
+    - title: Audit
+      items:
+        - Events for every request, policy check, consent check and provider fetch
+        - Field names recorded, never values
+    - title: Operations
+      items:
+        - ondx CLI (Homebrew tap) and Portal Backend API
+        - Helm chart for Kubernetes; Docker Compose for local development
+        - Go services; PostgreSQL
+    - title: Status
+      items:
+        - v0.7.0, 18 Nov 2026; pre-1.0, so releases may include breaking changes
+  repos:
+    - title: OpenNDX/openndx-core
+      text: 'Core product: orchestration, policy, consent, portal backend, CLI'
+      href: https://github.com/OpenNDX/openndx-core
+    - title: OpenNDX/openndx-farajaland
+      text: Reference implementation for the fictional country of Farajaland
+      href: https://github.com/OpenNDX/openndx-farajaland
+    - title: OpenNDX/homebrew-tap
+      text: Homebrew tap for the ondx CLI
+      href: https://github.com/OpenNDX/homebrew-tap
+  roadmap:
+    - title: v0.8.0
+      text: Active and inactive status, and deactivation, for members, schemas and apps.
+    - title: Planned
+      text: Signed provider responses, asynchronous requests and tracing across services.
+    - title: Roadmapped
+      text: Version 1.0 with stable APIs, shipping soon.
+inAction:
+  - kind: Demo
+    date: Ongoing
+    title: Farajaland reference implementation
+    text: A fictional country’s registries and a passport app, wired through OpenNDX to show the full request, policy and consent flow. A ready-to-run demo of the full flow.
+    links:
+      - label: openndx-farajaland on GitHub
+        href: https://github.com/OpenNDX/openndx-farajaland
+release:
+  version: v0.7.0
+  date: 18 Nov 2026
+  status: Live in Sri Lanka’s Digital Economy Sandbox; pre-1.0, so a release may include breaking changes
+  url: https://github.com/OpenNDX/openndx-core/releases
+  docs: https://openndx.github.io/openndx/

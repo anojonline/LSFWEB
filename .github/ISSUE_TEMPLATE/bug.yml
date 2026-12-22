@@ -1,0 +1,16 @@
+name: Something is broken
+description: A page looks wrong, a link fails, or something does not work
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: page
+    attributes: { label: Page address }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, and what you expected, description: A screenshot helps }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: Device and browser, placeholder: "Android phone, Chrome, dark theme" }

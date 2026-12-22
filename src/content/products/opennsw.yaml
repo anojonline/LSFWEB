@@ -1,0 +1,166 @@
+name: OpenNSW
+order: 1
+summary: Multi-party workflows, configured to your rules
+github: https://github.com/OpenNSW
+chips:
+  - Apache-2.0 core
+  - 'Live in Sri Lanka: OneTRADE'
+hero:
+  title: Multi-party approvals, configured to your rules.
+  sub: An open source framework for single window systems and any approval process, where one application collects every sign-off it needs, across agencies, departments or partner companies.
+why:
+  - An exporter needs clearances from several agencies before a shipment can leave. Each agency has its own forms, fees and timelines, and the exporter chases every one of them.
+  - OpenNSW gives the applicant one front door and gives each agency its own queue, rules and decisions. Workflows, forms and routing are versioned configuration, so the next service is set up rather than rebuilt. Trade came first; the same building blocks fit investment approvals, business registration, licensing and permits.
+  - 'Outside government, they run any process where one request needs several sign-offs: supplier onboarding, credit approvals, or permits across a group’s companies.'
+capabilities:
+  - title: One application, many agencies
+    text: Agencies review in parallel from a single submission, and the applicant sees one status.
+    insteadOf: A separate counter, form and login at every agency.
+  - title: New services by configuration
+    text: Workflows, forms and routing are versioned JSON artifacts, reviewed and released like any other change.
+    insteadOf: Commissioning a custom build for every new permit.
+  - title: Built for long processes
+    text: Workflows run for days or weeks, with parallel reviews, amendments and fees, on a durable engine that survives restarts.
+    insteadOf: Email chains and spreadsheets tracking where an application is.
+  - title: Agencies keep their systems
+    text: Agencies with a system connect over APIs. Agencies without one can run the ready-made agency portal.
+    insteadOf: Moving every agency onto one central system.
+  - title: Standard security
+    text: OpenID Connect for people and OAuth 2.0 client credentials for systems, with scope-based access in every service.
+    insteadOf: Shared accounts and a password per system.
+  - title: Reusable across countries
+    text: Apache-2.0 building blocks. What one country builds, the next can start from.
+    insteadOf: Per-ministry licences and vendor lock-in.
+getStarted:
+  tryIt:
+    - title: Core SDK documentation
+      text: Package docs for every building block, with replay tests.
+      href: https://github.com/OpenNSW/core
+    - title: Farajaland example single window
+      text: 'Planned: a fictional country’s single window that anyone can run end to end.'
+  requirements:
+    - Go 1.26 or later to build the services
+    - A Temporal server for durable workflows
+    - PostgreSQL, MySQL or SQLite
+    - An OpenID Connect identity provider (ThunderID recommended)
+    - Kubernetes with Helm for the agency system
+  steps:
+    - title: Map the process
+      text: List the agencies, documents, fees and decisions that one application needs.
+    - title: Configure it
+      text: Turn the process into versioned workflows, forms and routing rules.
+    - title: Open the front door
+      text: Applicants submit once; each agency works through its own queue.
+  rollout:
+    - title: Proof of concept
+      text: One process, configured on mock data
+    - title: Pilot
+      text: One process live for a few agencies and applicants
+    - title: National scale
+      text: More agencies and processes on the same product
+  rolloutNote: Lengths depend on scope.
+technology:
+  layers:
+    - label: People and systems
+      items:
+        - title: Applicants
+          text: Traders, businesses and citizens, on a portal built from OpenNSW form components
+        - title: Agency officers
+          text: Review, query and approve the tasks in their own queue
+        - title: Agency systems
+          text: Connect over APIs with OAuth 2.0 client credentials
+    - label: OpenNSW core (Go SDK)
+      items:
+        - title: Workflow engine
+          text: JSON-defined workflows on Temporal, for processes that run for weeks
+        - title: Task orchestration
+          text: Human-in-the-loop tasks, parallel reviews and amendments
+        - title: Artifact registry
+          text: Versioned workflows, forms and routing rules
+        - title: Payments, notices, files
+          text: Pluggable services for fees, messages and documents
+    - label: Shared services
+      items:
+        - title: ThunderID
+          text: Identity for people, over OpenID Connect
+        - title: Argus
+          text: Audit logging and tracing
+        - title: PingMailer
+          text: Email notifications, from OpenGovMail
+        - title: Temporal
+          text: Durable workflow execution
+    - label: Data
+      items:
+        - title: PostgreSQL, MySQL or SQLite
+          text: Your choice of database
+  caption: An implementation such as Sri Lanka’s imports the core as Go modules and adds its own workflows, forms and integrations. Agencies without a system of their own can run the ready-made agency portal.
+  specs:
+    - title: Workflow
+      items:
+        - JSON-DSL workflows executed on Temporal
+        - Human-in-the-loop tasks with parallel reviews, amendments and fees
+        - Versioned artifact registry for workflows, forms and routing
+    - title: Interfaces
+      items:
+        - JSON Forms renderers for React (@opennsw/jsonforms-renderers)
+        - 'Ready-to-deploy agency system: container image and Helm chart'
+        - CLI tools
+    - title: Integration
+      items:
+        - Pluggable payments, notifications and file storage
+        - 'Recommended: ThunderID (identity), Argus (audit), PingMailer (email)'
+    - title: Security
+      items:
+        - OpenID Connect for people; OAuth 2.0 client credentials for systems
+        - JWT and OAuth 2.0 scope-based auth middleware
+    - title: Runtime
+      items:
+        - Go 1.26 or later
+        - PostgreSQL, MySQL or SQLite
+        - A Temporal server
+    - title: Licence
+      items:
+        - Apache-2.0 for core, ui-packages and tools
+  repos:
+    - title: OpenNSW/core
+      text: 'Go SDK: workflow engine, tasks, artifacts, payments, notifications, auth'
+      href: https://github.com/OpenNSW/core
+    - title: OpenNSW/ui-packages
+      text: JSON Forms renderers for React
+      href: https://github.com/OpenNSW/ui-packages
+    - title: OpenNSW/agency
+      text: Deployable system for agencies without one
+      href: https://github.com/OpenNSW/agency
+    - title: OpenNSW/tools
+      text: Go CLI tools
+      href: https://github.com/OpenNSW/tools
+    - title: OpenNSW/nsw-srilanka
+      text: Sri Lanka’s Trade Single Window, the first implementation
+      href: https://github.com/OpenNSW/nsw-srilanka
+    - title: OpenNSW/one-trade-artifacts
+      text: Workflows, forms and routing for Sri Lanka’s Trade Single Window
+      href: https://github.com/OpenNSW/one-trade-artifacts
+  roadmap:
+    - title: Planned
+      text: A Farajaland example single window, so anyone can run OpenNSW end to end.
+    - title: Next use cases
+      text: Investment approvals, business registration and licensing.
+    - title: Roadmapped
+      text: First tagged release and version policy, shipping soon.
+inAction:
+  - kind: Case study
+    date: 5 Nov 2026
+    title: 'OneTRADE: Sri Lanka’s Trade National Single Window'
+    text: Launched by the Ministry of Finance, Planning and Economic Development. The first phase onboards exporters sector by sector, starting with tea and coconut, and the first Customs Declarations (CusDec) went through the system at go-live.
+    links:
+      - label: Read the case study
+        href: /case-studies/onetrade/
+      - label: OneTRADE portal
+        href: https://onetrade.lk/
+      - label: Newswire report
+        href: https://www.newswire.lk/2026/11/05/sri-lanka-launches-national-single-window-for-trade-system/
+      - label: nsw-srilanka on GitHub
+        href: https://github.com/OpenNSW/nsw-srilanka
+release:
+  status: Live in Sri Lanka as OneTRADE; building blocks in active development
+  url: https://github.com/OpenNSW/core

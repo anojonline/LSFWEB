@@ -1,0 +1,26 @@
+name: Page section
+description: Build a new section, or rework an existing one
+title: "[Page name] Section name"
+labels: ["type: section"]
+body:
+  - type: input
+    id: page
+    attributes: { label: Page, placeholder: "OpenNDX · Overview" }
+    validations: { required: true }
+  - type: input
+    id: prototype
+    attributes: { label: Prototype link, description: Where the section appears in the prototype, if it does }
+  - type: textarea
+    id: content
+    attributes: { label: Content, description: The text for the section, or what it should say }
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: |
+        - [ ] Built as an Astro component and placed on the page
+        - [ ] Copy approved (follows the content rules in CLAUDE.md)
+        - [ ] Works on phone, tablet and desktop, in light and dark themes
+        - [ ] Accessible: headings, alt text, keyboard focus, contrast
+        - [ ] Links checked

@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import logoWhite from '../assets/brand/logoWhite.png';
+import Links from './Links.astro';
+import { EMAIL, navigation, url } from '../lib/site';
+const { groups, legal } = await navigation();
+---
+<footer class="site-footer on-navy">
+  <div class="wrap">
+    <div class="footer-cta">
+      <h2>Build your country’s digital public infrastructure with us.</h2>
+      <Links buttons links={[{ label: 'Talk to us', href: '/talk-to-us/' }]} />
+    </div>
+    <nav class="footer-cols" aria-label="Footer">
+      {groups.map((g) => <div><h3>{g.label}</h3><ul>{g.links.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}</ul></div>)}
+    </nav>
+    <div class="footer-bottom">
+      <Image src={logoWhite} alt="Lanka Software Foundation" height={56} />
+      <p>A non-profit company limited by guarantee, building open source in Sri Lanka since 2003.</p>
+      <ul>{legal.map((l) => <li><a href={url(l.href)}>{l.label}</a></li>)}<li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li></ul>
+    </div>
+  </div>
+</footer>

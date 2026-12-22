@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import { isExternal, url } from '../lib/site';
+interface Item { label?: string; title: string; text?: string; insteadOf?: string; href?: string }
+interface Props { items: Item[]; layout?: 'cards' | 'steps' | 'list' | 'facts'; heading?: 'h3' | 'h4' }
+const { items, layout = 'cards', heading: H = 'h3' } = Astro.props;
+---
+{layout === 'facts' ? (
+  <dl class="facts">{items.map((i) => <div><dt>{i.title}</dt><dd>{i.text}</dd></div>)}</dl>
+) : layout === 'list' ? (
+  <ul class="ticks">{items.map((i) => <li>{i.title}{i.text && <span> {i.text}</span>}</li>)}</ul>
+) : layout === 'steps' ? (
+  <ol class="steps">{items.map((i, n) => (
+    <li><span class="num" aria-hidden="true">{n + 1}</span><div>{i.label && <p class="kind">{i.label}</p>}<H>{i.title}</H>{i.text && <p>{i.text}</p>}</div></li>
+  ))}</ol>
+) : (
+  <ul class="grid">{items.map((i) => (
+    <li class="card">
+      {i.label && <p class="kind">{i.label}</p>}
+      <H>{i.href ? <a href={url(i.href)}>{i.title}<Icon name={isExternal(i.href) ? 'ext' : 'arrow'} /></a> : i.title}</H>
+      {i.text && <p>{i.text}</p>}
+      {i.insteadOf && <p class="instead"><b>Instead of</b> {i.insteadOf}</p>}
+    </li>
+  ))}</ul>
+)}
