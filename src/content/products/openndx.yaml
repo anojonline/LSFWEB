@@ -75,22 +75,35 @@ sections:
     eyebrow: Joining the exchange
     title: Any agency can join at its current readiness
     intro: Agencies connect with the systems they have today, and one master schema names the authoritative source for each item.
-    items:
-      - title: Connect directly
-        text: OpenNDX calls the agency’s GraphQL API directly.
-        label: Has GraphQL APIs
-      - title: Lightweight adapter
-        text: Translates GraphQL to the agency’s existing APIs.
-        label: Has APIs, not GraphQL
-      - title: Build an API
-        text: Built over the existing database.
-        label: Digital data, no APIs
-      - title: Answer on demand
-        text: Staff answer each request through a portal.
-        label: No digital data
+    design: readiness
+    levels:
+      - title: Has GraphQL APIs
+        text: Connect directly
+        agency: Already serves its data over GraphQL
+        bridge: Nothing to build
+        how: OpenNDX calls the agency’s GraphQL API directly
+      - title: Has APIs, not GraphQL
+        text: Lightweight adapter
+        agency: REST or SOAP services today
+        bridge: Lightweight adapter
+        how: Translates GraphQL to the agency’s existing APIs
+      - title: Digital data, no APIs
+        text: Build an API
+        agency: Records in a database, with no API
+        bridge: New GraphQL API
+        how: Built over the existing database
+      - title: No digital data
+        text: Answer on demand
+        agency: Paper or offline records
+        bridge: Agency portal
+        how: Staff answer each request through a portal
     note: Any tool that serves GraphQL can be the integration layer, so agencies use the tools they already have.
   - id: authoritative-source
     title: One authoritative source per item
+    design: fallback-source
+    masterSchema:
+      field: person.address
+      sources: [Registrar General, Tax authority, Utility]
     paragraphs:
       - Several agencies may hold the same item. The administrator designs the master schema, resolves duplicates and names the authoritative source for each item, with fallbacks if it is down. Cleaning and transforming values stays at source.
 getStarted:

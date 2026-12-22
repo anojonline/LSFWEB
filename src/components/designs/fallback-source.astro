@@ -1,0 +1,78 @@
+---
+/* Take the authoritative source offline, and see requests move to the fallback */
+import type { CollectionEntry } from 'astro:content';
+import Icon from '../Icon.astro';
+import MenuIcon from '../MenuIcon.astro';
+interface Props { section: CollectionEntry<'pages'>['data']['sections'][number] }
+const { section: s } = Astro.props;
+const schema = s.masterSchema;
+if (!schema) throw new Error('The fallback-source design needs "masterSchema" in the content file');
+const [main, fallback, ...others] = schema.sources;
+const holds = schema.field.split('.').pop();
+const rows = [
+  { name: main, up: 'Authoritative, answering', down: 'Offline' },
+  { name: fallback, up: 'Fallback, on standby', down: 'Fallback, answering' },
+  ...others.map((name) => ({ name, up: 'Not used', down: 'Not used' })),
+];
+---
+<section class="band" id={s.id}>
+  <div class="wrap">
+    <div class="section-head"><h2 class="h2">{s.title}</h2>{s.paragraphs?.map((p) => <p class="sub">{p}</p>)}</div>
+    <div class="fallback" data-main={main} data-fallback={fallback}>
+      <div class="flow">
+        <div class="schema">
+          <span>Master schema</span><code>{schema.field}</code>
+          <b><Icon name="arrow" /><span class="when-up">{main}</span><span class="when-down">{fallback}</span></b>
+          <span class="when-up">Authoritative source</span><span class="when-down">Fallback source, while the {main} is offline</span>
+        </div>
+        <Icon name="arrow" />
+        <ul>
+          {rows.map((r) => (
+            <li><MenuIcon name="database" /><span><b>{r.name}</b><span class="holds">Holds: {holds}</span></span><span class="state"><span class="when-up">{r.up}</span><span class="when-down">{r.down}</span></span></li>
+          ))}
+        </ul>
+      </div>
+      <button type="button"><span class="when-up">Take the {main} offline</span><span class="when-down">Bring the {main} back online</span></button>
+      <span class="hint">Requests switch to the fallback source while the authoritative one is offline.</span>
+      <span class="sr-only" role="status"></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fallback:not([data-down]) .when-down, .fallback[data-down] .when-up { display: none; }
+  .flow { display: grid; gap: 1rem; align-items: center; justify-items: center; margin-bottom: 1.25rem; color: var(--muted); }
+  .flow > :global(.ic) { width: 1.4rem; height: 1.4rem; transform: rotate(90deg); }
+  .schema { display: grid; gap: .5rem; align-content: center; width: 100%; height: 100%; padding: 1.35rem; border-radius: var(--radius); background: var(--hero); color: var(--hero-ink); font-size: .9rem; }
+  .schema > span:first-child { color: var(--hero-accent); font: 600 .85rem/1.3 var(--font-head); }
+  .schema code { color: var(--hero-head); font: 600 1.15rem/1.3 ui-monospace, Consolas, monospace; }
+  .schema b { display: flex; align-items: center; gap: .5rem; color: var(--hero-head); font: 600 1.15rem/1.3 var(--font-head); }
+  .schema b :global(.ic) { color: var(--hero-accent); }
+  ul { display: grid; gap: .5rem; width: 100%; }
+  li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .2rem .9rem; align-items: center; padding: .85rem 1rem; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); transition: border-color .2s; }
+  li b { display: block; color: var(--head); font: 600 1rem/1.3 var(--font-head); }
+  .holds { font-size: .875rem; }
+  .state { padding: .4rem .65rem; border-radius: 999px; background: var(--well); color: var(--muted); font: 600 .8rem/1.2 var(--font-head); }
+  .fallback:not([data-down]) li:nth-child(1), .fallback[data-down] li:nth-child(2) { border-color: var(--blue); }
+  .fallback:not([data-down]) li:nth-child(1) .state, .fallback[data-down] li:nth-child(2) .state { background: var(--blue-ink); color: var(--bg); }
+  .fallback:not([data-down]) li:nth-child(1) > :global(.ic), .fallback[data-down] li:nth-child(2) > :global(.ic) { color: var(--blue); }
+  .fallback[data-down] li:nth-child(1) { border-style: dashed; border-color: var(--line-strong); }
+  button { min-height: 44px; margin-right: 1rem; padding: .7rem 1rem; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--head); font: 600 .95rem/1.2 var(--font-head); text-align: left; }
+  button:hover { border-color: var(--head); }
+  .hint { display: inline-block; padding-block: .5rem; color: var(--muted); font-size: .9rem; }
+  @media (max-width: 479px) { li { grid-template-columns: auto minmax(0, 1fr); } .state { grid-column: 2; justify-self: start; } }
+  @media (min-width: 860px) {
+    .flow { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr); }
+    .flow > :global(.ic) { transform: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.fallback').forEach((root) => {
+    root.querySelector('button')!.addEventListener('click', () => {
+      const down = root.toggleAttribute('data-down');
+      const { main, fallback } = root.dataset;
+      root.querySelector('[role="status"]')!.textContent = down ? `${main} is offline. ${fallback} is answering.` : `${main} is back online and answering.`;
+    });
+  });
+</script>
