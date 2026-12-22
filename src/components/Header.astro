@@ -3,51 +3,80 @@ import { Image } from 'astro:assets';
 import markNavy from '../assets/brand/markNavy.png';
 import markWhite from '../assets/brand/markWhite.png';
 import Icon from './Icon.astro';
+import MenuIcon from './MenuIcon.astro';
 import { GITHUB, navigation, url } from '../lib/site';
 const { groups } = await navigation();
 const here = Astro.url.pathname;
+/* A product's inner tabs still belong to that product's menu item */
+const isHere = (href: string) => !href.includes('#') && (url(href) === here || (/^\/products\/./.test(href) && here.startsWith(url(href))));
 ---
 <header class="site-header">
   <div class="wrap nav">
     <a class="brand" href={url('/')} aria-label="Lanka Software Foundation home">
-      <Image class="logo-light" src={markNavy} alt="" height={34} /><Image class="logo-dark" src={markWhite} alt="" height={34} />
+      <Image class="logo-light" src={markNavy} alt="" height={34} loading="eager" /><Image class="logo-dark" src={markWhite} alt="" height={34} loading="eager" />
       <span>Lanka Software Foundation</span>
     </a>
     <button class="icon-btn burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><Icon name="menu" /></button>
     <nav id="menu" class="menu" aria-label="Main">
       {groups.map((g) => (
         <details name="menu">
-          <summary data-current={g.links.some((l) => !l.href.includes('#') && url(l.href) === here) || undefined}>{g.label}<Icon name="chevron" /></summary>
-          <ul>{g.links.map((l) => <li><a href={url(l.href)} aria-current={url(l.href) === here ? 'page' : undefined}>{l.label}</a></li>)}</ul>
+          <summary data-current={g.links.some((l) => isHere(l.href)) || undefined}>{g.label}<Icon name="chevron" /></summary>
+          <ul>{g.links.map((l) => (
+            <li><a href={url(l.href)} aria-current={isHere(l.href) ? (url(l.href) === here ? 'page' : 'true') : undefined}>{l.icon && <MenuIcon name={l.icon} />}{l.label}</a></li>
+          ))}</ul>
         </details>
       ))}
+      <a class="btn btn-primary menu-cta" href={url('/talk-to-us/')}>Talk to us</a>
     </nav>
     <div class="nav-tools">
-      <button class="icon-btn theme-btn" type="button" aria-label="Switch between light and dark theme"><Icon name="sun" /><Icon name="moon" /></button>
-      <a class="icon-btn" href={GITHUB} aria-label="LSF on GitHub"><Icon name="github" /></a>
+      <button class="icon-btn theme-btn" type="button" aria-label="Switch theme"><Icon name="sun" /><Icon name="moon" /></button>
+      <a class="icon-btn" href={GITHUB} aria-label="LSF on GitHub" title="LSF on GitHub"><Icon name="github" /></a>
       <a class="btn btn-primary" href={url('/talk-to-us/')}>Talk to us</a>
     </div>
   </div>
 </header>
 <script>
   const root = document.documentElement;
-  document.querySelector('.theme-btn')?.addEventListener('click', () => {
+  document.querySelector('.theme-btn')!.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
     try { localStorage.setItem('lsf-theme', next); } catch {}
+    window.setTheme(next);
   });
-  const burger = document.querySelector<HTMLButtonElement>('.burger');
-  const menu = document.querySelector<HTMLElement>('#menu');
-  burger?.addEventListener('click', () => burger.setAttribute('aria-expanded', String(menu!.classList.toggle('open'))));
-  const close = () => menu?.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
+
+  const header = document.querySelector<HTMLElement>('.site-header')!;
+  const burger = header.querySelector<HTMLButtonElement>('.burger')!;
+  const menu = header.querySelector<HTMLElement>('#menu')!;
+  const phone = matchMedia('(max-width: 999px)');
+  const closeGroups = () => menu.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
+  const setMenu = (open: boolean) => {
+    menu.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    if (!open) closeGroups();
+  };
+  burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  phone.addEventListener('change', () => setMenu(false));
+
+  // Close on a click outside, after choosing a link, and when the keyboard focus moves on
   document.addEventListener('click', (e) => {
     const t = e.target as Element;
-    if (!t.closest('#menu') || t.closest('#menu a')) close();
-    if (t.closest('#menu a')) { menu?.classList.remove('open'); burger?.setAttribute('aria-expanded', 'false'); }
+    if (t.closest('#menu a') || !t.closest('.site-header')) setMenu(false);
+    else if (!t.closest('#menu')) closeGroups();
+  });
+  header.addEventListener('focusout', (e) => {
+    const next = e.relatedTarget as Element | null;
+    if (!next) return;
+    if (!header.contains(next)) setMenu(false);
+    else if (!phone.matches && !next.closest('details[open]')) closeGroups();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    menu?.querySelector<HTMLElement>('details[open] summary')?.focus();
-    close();
+    const group = menu.querySelector<HTMLElement>('details[open]');
+    if (group) {
+      group.removeAttribute('open');
+      group.querySelector('summary')!.focus();
+    } else if (menu.classList.contains('open')) {
+      setMenu(false);
+      burger.focus();
+    }
   });
 </script>

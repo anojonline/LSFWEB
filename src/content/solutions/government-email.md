@@ -1,6 +1,7 @@
 ---
 name: Government email and collaboration
 order: 4
+icon: envelope
 title: Email and collaboration the government owns.
 product: opengovmail
 points:

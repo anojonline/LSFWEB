@@ -1,5 +1,6 @@
 name: OpenGovMail
 order: 3
+icon: envelope
 summary: Sovereign email and collaboration for government and enterprise
 github: https://github.com/OpenGovMail
 chips:

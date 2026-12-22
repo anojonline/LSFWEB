@@ -16,6 +16,7 @@ sections:
   - id: who-we-are
     eyebrow: Who we are
     title: Lanka Software Foundation
+    design: lead
     paragraphs:
       - Lanka Software Foundation is a Sri Lankan not-for-profit that has developed open-source software since 2003. Today it builds and maintains open-source products for digital public infrastructure, which governments use to deliver services, connect their agencies and support their officials.
     links:
@@ -23,13 +24,23 @@ sections:
         href: /about/
   - id: beliefs
     title: What we believe in
+    design: statements
     items:
       - title: Sovereignty now runs on software
-        text: 'Every generation has secured its independence in a new arena: territory, then trade, then energy. As the global order fragments and technology becomes an instrument of power, ours must secure it in software. With open source, a nation is not locked in: nothing to renew, no one to ask.'
+        text: |-
+          Every generation has secured its independence in a new arena: territory, then trade, then energy. As the global order fragments and technology becomes an instrument of power, ours must secure it in software.
+
+          With open source, a nation is not locked in: nothing to renew, no one to ask.
       - title: The state deserves the best of its time
-        text: Too many public systems are modern only on the day they launch. The technology moves on; the system stays where it was. The state should lead in using the best technology of its time, not trail it by a generation. No citizen of this decade should have to visit the state of two decades ago.
+        text: |-
+          Too many public systems are modern only on the day they launch. The technology moves on; the system stays where it was. The state should lead in using the best technology of its time, not trail it by a generation.
+
+          No citizen of this decade should have to visit the state of two decades ago.
       - title: Public value lives in the connections
-        text: A permit stalls between two ministries. A shipment waits on a third agency’s sign-off. Systems built in different eras refuse to connect, and citizens bear the burden of linking them. In a digital state, public value is won not inside agencies but in the connections between them.
+        text: |-
+          A permit stalls between two ministries. A shipment waits on a third agency’s sign-off. Systems built in different eras refuse to connect, and citizens bear the burden of linking them.
+
+          In a digital state, public value is won not inside agencies but in the connections between them.
   - id: what-we-build
     eyebrow: What we build
     title: Digital Public Goods for connecting citizens, agencies and officials
@@ -67,7 +78,7 @@ sections:
   - id: latest
     eyebrow: News and Insights
     title: Latest from LSF
-    block: news
+    design: news-cards
     links:
       - label: All news
         href: /news/

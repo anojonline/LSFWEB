@@ -27,8 +27,24 @@ const live = Astro.site?.hostname === LIVE_HOST; // trial copies stay out of sea
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0b1220" />
     <script is:inline>
-      try { const t = localStorage.getItem('lsf-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+      /* Runs before the page paints: the visitor's saved choice, or else their device's setting */
+      (() => {
+        const dark = matchMedia('(prefers-color-scheme: dark)');
+        const saved = () => { try { return localStorage.getItem('lsf-theme'); } catch { return null; } };
+        window.setTheme = (theme) => {
+          document.documentElement.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0b1220' : '#ffffff';
+          const label = `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`;
+          document.querySelectorAll('.theme-btn').forEach((b) => { b.ariaLabel = b.title = label; });
+        };
+        const apply = () => window.setTheme(saved() || (dark.matches ? 'dark' : 'light'));
+        apply();
+        document.addEventListener('DOMContentLoaded', apply);
+        dark.addEventListener('change', apply);
+        addEventListener('storage', apply);
+      })();
     </script>
   </head>
   <body>

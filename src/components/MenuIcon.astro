@@ -1,0 +1,5 @@
+---
+import { url } from '../lib/site';
+interface Props { name: string }
+---
+<svg class="ic" fill="currentColor" aria-hidden="true"><use href={`${url('/icons.svg')}#${Astro.props.name}`} /></svg>

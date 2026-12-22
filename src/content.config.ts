@@ -15,6 +15,9 @@ const item = z
   })
   .strict();
 
+/* Menu icon: the id of a symbol in public/icons.svg */
+const icon = z.enum(['route', 'circle-nodes', 'envelope', 'mobile-screen', 'layer-group', 'arrows-rotate', 'share-nodes', 'user-tie', 'handshake', 'coins', 'code-merge', 'landmark', 'people-group', 'building-columns', 'book-open-reader', 'file-signature', 'comments']);
+
 /* A page is a hero followed by sections. "block" pulls in entries from another collection. */
 const section = z
   .object({
@@ -23,8 +26,15 @@ const section = z
     title: z.string().optional(),
     intro: z.string().optional(),
     paragraphs: z.array(z.string()).optional(),
+    /* A full design: the file name of a component in src/components/designs. Without it, the plain layout is used. */
+    design: z.string().optional(),
     layout: z.enum(['cards', 'steps', 'list', 'facts']).default('cards'),
     items: z.array(item).optional(),
+    itemsTitle: z.string().optional(),
+    /* Products in named groups, for the stack design */
+    groups: z
+      .array(z.object({ label: z.string(), title: z.string(), text: z.string(), products: z.array(z.object({ id: z.string(), text: z.string() }).strict()) }).strict())
+      .optional(),
     links: z.array(link).optional(),
     note: z.string().optional(),
     block: z
@@ -39,6 +49,7 @@ const products = defineCollection({
     .object({
       name: z.string(),
       order: z.number(),
+      icon,
       summary: z.string(),
       github: z.url(),
       chips: z.array(z.string()),
@@ -89,6 +100,7 @@ const solutions = defineCollection({
     .object({
       name: z.string(),
       order: z.number(),
+      icon,
       title: z.string(),
       product: z.string(), // file name of the product, for example "openndx"
       points: z.array(z.string()),
@@ -147,6 +159,8 @@ const pages = defineCollection({
           title: z.string(),
           sub: z.string().optional(),
           links: z.array(link).default([]),
+          /* Labels for the moving network beside the title */
+          network: z.array(z.string()).optional(),
           live: z.object({ text: z.string(), href: z.string() }).strict().optional(),
         })
         .strict(),

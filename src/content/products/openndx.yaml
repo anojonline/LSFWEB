@@ -1,5 +1,6 @@
 name: OpenNDX
 order: 2
+icon: circle-nodes
 summary: Consent-based data exchange between organisations
 github: https://github.com/OpenNDX
 chips:

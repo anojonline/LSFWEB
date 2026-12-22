@@ -35,12 +35,12 @@ Notes about unfinished copy belong in the GitHub issue, never in the content fil
 | News | `src/content/news/*.md` |
 | Every other page, including past projects | `src/content/pages/**/*.md` |
 | What each content file may contain | `src/content.config.ts` |
-| Menu and footer | `src/lib/site.ts` |
+| Menu and footer | `src/lib/site.ts`, menu icons in `public/icons.svg` |
 | Colours, type and spacing | `src/styles/global.css` |
 
 - Copy lives in `src/content`, not in components.
 - `draft: true` on a page or news item keeps it off the live site, and out of the menu and footer.
-- A page is a hero plus a list of `sections`. `Section.astro` gives every section a plain layout. To build a section's full design, add a component and use it for that section, still reading its text from `src/content`.
+- A page is a hero plus a list of `sections`. `Section.astro` gives every section a plain layout. To build a section's full design, add `src/components/designs/<name>.astro` with its own `<style>`, and set `design: <name>` on the section in its content file. The component still reads its text from `src/content`.
 - Write internal links as `/products/openndx/`, with both slashes. In a component, wrap them in `url()` from `src/lib/site.ts`, because the trial site runs under a sub-folder.
 - Use the CSS variables, never raw colours, so light and dark themes both work.
 

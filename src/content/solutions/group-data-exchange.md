@@ -1,6 +1,7 @@
 ---
 name: Group data exchange
 order: 3
+icon: share-nodes
 title: Share data across your group companies, with consent.
 product: openndx
 points:

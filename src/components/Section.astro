@@ -5,7 +5,11 @@ import Items from './Items.astro';
 import Links from './Links.astro';
 interface Props { section: CollectionEntry<'pages'>['data']['sections'][number] }
 const { section: s } = Astro.props;
+const designs = import.meta.glob<{ default: (props: Props) => unknown }>('./designs/*.astro', { eager: true });
+const Design = s.design ? designs[`./designs/${s.design}.astro`]?.default : undefined;
+if (s.design && !Design) throw new Error(`Section "${s.title}" asks for the design "${s.design}", but src/components/designs/${s.design}.astro does not exist`);
 ---
+{Design ? <Design section={s} /> : (
 <section class="band" id={s.id}>
   <div class="wrap">
     {(s.title || s.eyebrow) && (
@@ -22,3 +26,4 @@ const { section: s } = Astro.props;
     {s.links && <Links links={s.links} />}
   </div>
 </section>
+)}

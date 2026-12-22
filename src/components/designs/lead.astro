@@ -1,0 +1,20 @@
+---
+/* A heading with its first paragraph set large */
+import type { CollectionEntry } from 'astro:content';
+import Links from '../Links.astro';
+interface Props { section: CollectionEntry<'pages'>['data']['sections'][number] }
+const { section: s } = Astro.props;
+---
+<section class="band" id={s.id}>
+  <div class="wrap">
+    <p class="eyebrow">{s.eyebrow}</p>
+    <h2 class="h2">{s.title}</h2>
+    {s.paragraphs?.map((p) => <p class="lead">{p}</p>)}
+    {s.links && <Links links={s.links} />}
+  </div>
+</section>
+
+<style>
+  .h2 { margin-top: .9rem; }
+  .lead { margin-top: 1.1rem; max-width: 62ch; color: var(--head); font-size: clamp(1.15rem, .5vw + 1rem, 1.35rem); line-height: 1.55; }
+</style>

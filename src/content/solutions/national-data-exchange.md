@@ -1,6 +1,7 @@
 ---
 name: National data exchange
 order: 2
+icon: circle-nodes
 title: Agencies share data, with consent and on record.
 product: openndx
 points:

@@ -21,39 +21,39 @@ export async function sortedProducts() {
   return (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
 }
 
-export type NavLink = { label: string; href: string };
+export type NavLink = { label: string; href: string; icon?: string };
 export type NavGroup = { label: string; links: NavLink[] };
 
 /** Menu and footer. A link to a page that is still a draft disappears by itself. */
 export async function navigation(): Promise<{ groups: NavGroup[]; legal: NavLink[] }> {
   const live = new Set((await livePages()).map((p) => `/${p.id}/`));
-  const products = (await sortedProducts()).map((p) => ({ label: p.data.name, href: `/products/${p.id}/` }));
+  const products = (await sortedProducts()).map((p) => ({ label: p.data.name, href: `/products/${p.id}/`, icon: p.data.icon }));
   const solutions = (await getCollection('solutions'))
     .sort((a, b) => a.data.order - b.data.order)
-    .map((s) => ({ label: s.data.name, href: `/solutions/#${s.id}` }));
+    .map((s) => ({ label: s.data.name, href: `/solutions/#${s.id}`, icon: s.data.icon }));
   const keep = (links: NavLink[]) => links.filter((l) => live.has(l.href));
   return {
     groups: [
-      { label: 'Products', links: [...keep([{ label: 'Overview', href: '/products/' }]), ...products, ...keep([{ label: 'Releases and Support', href: '/releases/' }])] },
-      { label: 'Solutions', links: [...keep([{ label: 'All solutions', href: '/solutions/' }]), ...solutions] },
+      { label: 'Products', links: [...keep([{ label: 'Overview', href: '/products/', icon: 'layer-group' }]), ...products, ...keep([{ label: 'Releases and Support', href: '/releases/', icon: 'arrows-rotate' }])] },
+      { label: 'Solutions', links: [...keep([{ label: 'All solutions', href: '/solutions/', icon: 'layer-group' }]), ...solutions] },
       {
         label: 'Work With Us',
         links: keep([
-          { label: 'Partnerships', href: '/partners/' },
-          { label: 'Funders', href: '/funders/' },
-          { label: 'Community', href: '/get-involved/' },
+          { label: 'Partnerships', href: '/partners/', icon: 'handshake' },
+          { label: 'Funders', href: '/funders/', icon: 'coins' },
+          { label: 'Community', href: '/get-involved/', icon: 'code-merge' },
         ]),
       },
       {
         label: 'About Us',
         links: keep([
-          { label: 'About LSF', href: '/about/' },
-          { label: 'Founder’s Message', href: '/founders-message/' },
-          { label: 'Our Team', href: '/our-team/' },
-          { label: 'Governance', href: '/governance/' },
-          { label: 'News and Insights', href: '/news/' },
-          { label: 'Blog', href: '/blog/' },
-          { label: 'Past Projects', href: '/past-projects/' },
+          { label: 'About LSF', href: '/about/', icon: 'landmark' },
+          { label: 'Founder’s Message', href: '/founders-message/', icon: 'comments' },
+          { label: 'Our Team', href: '/our-team/', icon: 'people-group' },
+          { label: 'Governance', href: '/governance/', icon: 'building-columns' },
+          { label: 'News and Insights', href: '/news/', icon: 'book-open-reader' },
+          { label: 'Blog', href: '/blog/', icon: 'file-signature' },
+          { label: 'Past Projects', href: '/past-projects/', icon: 'layer-group' },
         ]),
       },
     ],

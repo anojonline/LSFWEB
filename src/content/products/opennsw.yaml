@@ -1,5 +1,6 @@
 name: OpenNSW
 order: 1
+icon: route
 summary: Multi-party workflows, configured to your rules
 github: https://github.com/OpenNSW
 chips:

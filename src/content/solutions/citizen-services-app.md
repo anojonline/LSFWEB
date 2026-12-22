@@ -1,6 +1,7 @@
 ---
 name: Citizen services app
 order: 6
+icon: mobile-screen
 title: Every public service, in one app.
 product: opensuperapp
 points:
