@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Block from './Block.astro';
+import Items from './Items.astro';
+import Links from './Links.astro';
+interface Props { section: CollectionEntry<'pages'>['data']['sections'][number] }
+const { section: s } = Astro.props;
+---
+<section class="band" id={s.id}>
+  <div class="wrap">
+    {(s.title || s.eyebrow) && (
+      <div class="section-head">
+        {s.eyebrow && <p class="eyebrow">{s.eyebrow}</p>}
+        {s.title && <h2 class="h2">{s.title}</h2>}
+        {s.intro && <p class="sub">{s.intro}</p>}
+      </div>
+    )}
+    {s.paragraphs && <div class="prose">{s.paragraphs.map((p) => <p>{p}</p>)}</div>}
+    {s.items && <Items items={s.items} layout={s.layout} />}
+    {s.block && <Block name={s.block} />}
+    {s.note && <p class="note">{s.note}</p>}
+    {s.links && <Links links={s.links} />}
+  </div>
+</section>

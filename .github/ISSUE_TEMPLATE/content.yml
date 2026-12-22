@@ -1,0 +1,20 @@
+name: Content change
+description: Change wording, a fact, a person, a release or a news item
+title: "[Content] "
+labels: ["documentation"]
+body:
+  - type: input
+    id: where
+    attributes: { label: Where, description: The page address or the file in src/content }
+    validations: { required: true }
+  - type: textarea
+    id: now
+    attributes: { label: What it says now }
+  - type: textarea
+    id: new
+    attributes: { label: What it should say }
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: Source, description: Where the fact comes from, or who at LSF confirmed it }
+    validations: { required: true }

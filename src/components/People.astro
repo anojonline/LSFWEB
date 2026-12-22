@@ -1,0 +1,24 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+interface Props { group: 'leadership' | 'fellows' | 'trustees' | 'directors' }
+const { group } = Astro.props;
+const people = await Promise.all(
+  (await getCollection('team'))
+    .flatMap((p) => p.data.roles.filter((r) => r.group === group).map((role) => ({ p, role })))
+    .sort((a, b) => a.role.order - b.role.order)
+    .map(async (x) => ({ ...x, Bio: x.p.body ? (await render(x.p)).Content : null })),
+);
+---
+<ul class="grid people">
+  {people.map(({ p, role, Bio }) => (
+    <li class="card person">
+      <div class="p-head">
+        {p.data.photo && <Image src={p.data.photo} alt="" width={120} height={120} />}
+        <div><h3>{p.data.name}</h3>{role.title && <p class="role">{role.title}</p>}</div>
+      </div>
+      {Bio && <div class="bio"><Bio /></div>}
+      {p.data.links.length > 0 && <p class="p-links">{p.data.links.map((l) => <a href={l.href} aria-label={`${p.data.name} on ${l.label}`}>{l.label}</a>)}</p>}
+    </li>
+  ))}
+</ul>

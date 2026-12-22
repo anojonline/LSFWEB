@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+import { isExternal, url } from '../lib/site';
+interface Props { links: { label: string; href: string }[]; buttons?: boolean }
+const { links, buttons = false } = Astro.props;
+---
+<div class="cta-row">
+  {links.map((l, i) => (
+    <a class={buttons ? `btn ${i ? 'btn-ghost' : 'btn-primary'}` : 'go'} href={url(l.href)}>
+      {l.label}{!buttons && <Icon name={isExternal(l.href) ? 'ext' : 'arrow'} />}
+    </a>
+  ))}
+</div>

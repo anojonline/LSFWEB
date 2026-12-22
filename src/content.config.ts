@@ -1,0 +1,163 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/* Internal links start with "/" (for example /products/openndx/). The site adds the base path. */
+const link = z.object({ label: z.string(), href: z.string() }).strict();
+
+const item = z
+  .object({
+    label: z.string().optional(), // small text above the title
+    title: z.string(),
+    text: z.string().optional(),
+    insteadOf: z.string().optional(),
+    href: z.string().optional(),
+  })
+  .strict();
+
+/* A page is a hero followed by sections. "block" pulls in entries from another collection. */
+const section = z
+  .object({
+    id: z.string().optional(),
+    eyebrow: z.string().optional(),
+    title: z.string().optional(),
+    intro: z.string().optional(),
+    paragraphs: z.array(z.string()).optional(),
+    layout: z.enum(['cards', 'steps', 'list', 'facts']).default('cards'),
+    items: z.array(item).optional(),
+    links: z.array(link).optional(),
+    note: z.string().optional(),
+    block: z
+      .enum(['products', 'solutions', 'news', 'releases', 'leadership', 'fellows', 'trustees', 'directors', 'projects', 'contact'])
+      .optional(),
+  })
+  .strict();
+
+const products = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/products' }),
+  schema: z
+    .object({
+      name: z.string(),
+      order: z.number(),
+      summary: z.string(),
+      github: z.url(),
+      chips: z.array(z.string()),
+      hero: z.object({ title: z.string(), sub: z.string() }).strict(),
+      why: z.array(z.string()),
+      capabilities: z.array(item),
+      sections: z.array(section).default([]),
+      getStarted: z
+        .object({
+          tryIt: z.array(item),
+          requirements: z.array(z.string()),
+          steps: z.array(item),
+          rollout: z.array(item),
+          rolloutNote: z.string().optional(),
+        })
+        .strict(),
+      technology: z
+        .object({
+          intro: z.string().optional(),
+          flowTitle: z.string().optional(),
+          flow: z.array(item).default([]),
+          layers: z.array(z.object({ label: z.string(), items: z.array(item) }).strict()),
+          caption: z.string().optional(),
+          specs: z.array(z.object({ title: z.string(), items: z.array(z.string()) }).strict()),
+          repos: z.array(item),
+          roadmap: z.array(item),
+        })
+        .strict(),
+      inAction: z.array(
+        z.object({ kind: z.string(), date: z.string(), title: z.string(), text: z.string(), links: z.array(link) }).strict(),
+      ),
+      release: z
+        .object({
+          version: z.string().optional(), // leave out until the first tagged release
+          date: z.string().optional(),
+          status: z.string(),
+          url: z.url(),
+          docs: z.url().optional(),
+        })
+        .strict(),
+    })
+    .strict(),
+});
+
+const solutions = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/solutions' }),
+  schema: z
+    .object({
+      name: z.string(),
+      order: z.number(),
+      title: z.string(),
+      product: z.string(), // file name of the product, for example "openndx"
+      points: z.array(z.string()),
+      proof: z.string().optional(),
+    })
+    .strict(),
+});
+
+const team = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/team' }),
+  schema: ({ image }) =>
+    z
+      .object({
+        name: z.string(),
+        photo: image().optional(),
+        /* Where the person appears, in which order, and with which title */
+        roles: z.array(
+          z
+            .object({
+              group: z.enum(['leadership', 'fellows', 'trustees', 'directors']),
+              order: z.number(),
+              title: z.string().optional(),
+            })
+            .strict(),
+        ),
+        links: z.array(link).default([]),
+      })
+      .strict(),
+});
+
+const news = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/news' }),
+  schema: z
+    .object({
+      title: z.string(),
+      date: z.coerce.date(),
+      kind: z.enum(['In the news', 'Announcement', 'Release', 'Article', 'Event']),
+      source: z.string().optional(),
+      url: z.url(),
+      draft: z.boolean().default(false),
+    })
+    .strict(),
+});
+
+const pages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  schema: z
+    .object({
+      title: z.string(),
+      description: z.string(),
+      /* Drafts show in "npm run dev" only: no page, menu item or footer link on the live site */
+      draft: z.boolean().default(false),
+      hero: z
+        .object({
+          eyebrow: z.string().optional(),
+          title: z.string(),
+          sub: z.string().optional(),
+          links: z.array(link).default([]),
+          live: z.object({ text: z.string(), href: z.string() }).strict().optional(),
+        })
+        .strict(),
+      sections: z.array(section).default([]),
+      /* Past projects only */
+      project: z
+        .object({ order: z.number(), years: z.string(), card: z.string(), facts: z.array(z.object({ label: z.string(), text: z.string(), href: z.string().optional() }).strict()) })
+        .strict()
+        .optional(),
+    })
+    .strict(),
+});
+
+export const collections = { products, solutions, team, news, pages };

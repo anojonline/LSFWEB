@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Section from '../components/Section.astro';
+import { livePages, url } from '../lib/site';
+
+/* One route for every file in src/content/pages. home.md is the front page. */
+export async function getStaticPaths() {
+  return (await livePages()).map((page) => ({ params: { slug: page.id === 'home' ? undefined : page.id }, props: { page } }));
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+const { title, description, hero, sections, project } = page.data;
+const hasBody = Boolean(page.body?.trim());
+---
+<Base title={title} description={description}>
+  <Hero {...hero} big={page.id === 'home'} />
+  {project ? (
+    <section class="band"><div class="wrap split">
+      <div class="prose"><Content /></div>
+      <dl class="facts">{project.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.href ? <a href={url(f.href)}>{f.text}</a> : f.text}</dd></div>)}</dl>
+    </div></section>
+  ) : null}
+  {sections.map((section) => <Section section={section} />)}
+  {!project && hasBody && <section class="band"><div class="wrap prose"><Content /></div></section>}
+</Base>

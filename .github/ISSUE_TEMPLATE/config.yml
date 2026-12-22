@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: mailto:security@opensource.lk
+    about: Please email security@opensource.lk. Do not open a public issue.

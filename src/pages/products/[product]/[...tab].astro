@@ -1,0 +1,111 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Hero from '../../../components/Hero.astro';
+import Items from '../../../components/Items.astro';
+import Links from '../../../components/Links.astro';
+import Section from '../../../components/Section.astro';
+import { sortedProducts, url } from '../../../lib/site';
+
+const TABS = [
+  { id: 'overview', path: '', label: 'Overview' },
+  { id: 'get-started', path: 'get-started/', label: 'Get started' },
+  { id: 'technology', path: 'technology/', label: 'Technology' },
+  { id: 'in-action', path: 'in-action/', label: 'In action' },
+];
+const tabsFor = (p: CollectionEntry<'products'>) => TABS.filter((t) => t.id !== 'in-action' || p.data.inAction.length > 0);
+
+/* Four pages per product; "In action" appears once the product has an entry under inAction */
+export async function getStaticPaths() {
+  const tabs = [undefined, 'get-started', 'technology', 'in-action'];
+  return (await sortedProducts()).flatMap((product) =>
+    tabs.filter((t) => t !== 'in-action' || product.data.inAction.length > 0).map((tab) => ({ params: { product: product.id, tab }, props: { product } })),
+  );
+}
+const { product } = Astro.props;
+const tab = Astro.params.tab ?? 'overview';
+const p = product.data;
+const { getStarted: gs, technology: tech } = p;
+const root = `/products/${product.id}/`;
+const label = TABS.find((t) => t.id === tab)!.label;
+---
+<Base title={tab === 'overview' ? p.name : `${p.name}: ${label}`} description={p.hero.sub}>
+  <Hero eyebrow="Products" title={p.name} tagline={p.hero.title} sub={p.hero.sub} chips={p.chips}
+    links={[{ label: 'Talk to us', href: '/talk-to-us/' }, { label: 'View on GitHub', href: p.github }]} />
+  <nav class="tabs" aria-label={p.name}><div class="wrap">
+    {tabsFor(product).map((t) => <a href={url(root + t.path)} aria-current={t.id === tab ? 'page' : undefined}>{t.label}</a>)}
+  </div></nav>
+
+  {tab === 'overview' && (
+    <Fragment>
+      <section class="band"><div class="wrap">
+        <div class="section-head"><p class="eyebrow">The problem it solves</p><h2 class="h2">Why {p.name}</h2></div>
+        <div class="prose">{p.why.map((x) => <p>{x}</p>)}</div>
+      </div></section>
+      <section class="band"><div class="wrap">
+        <div class="section-head"><p class="eyebrow">Key capabilities</p><h2 class="h2">What you get with {p.name}</h2></div>
+        <Items items={p.capabilities} />
+      </div></section>
+      {p.sections.map((section) => <Section section={section} />)}
+      <section class="band"><div class="wrap">
+        <div class="section-head"><h2 class="h2">See how {p.name} is built, or plan a pilot.</h2></div>
+        <Links links={[{ label: 'Technology', href: `${root}technology/` }, { label: 'Talk to us', href: '/talk-to-us/' }]} />
+      </div></section>
+    </Fragment>
+  )}
+
+  {tab === 'get-started' && (
+    <Fragment>
+      <section class="band"><div class="wrap">
+        <div class="section-head"><p class="eyebrow">Get started</p><h2 class="h2">Try {p.name}</h2><p class="sub">The quickest ways to see it working.</p></div>
+        <Items items={gs.tryIt} />
+      </div></section>
+      <section class="band"><div class="wrap">
+        <div class="section-head"><p class="eyebrow">Minimum requirements</p><h2 class="h2">What you need to run it</h2></div>
+        <Items layout="list" items={gs.requirements.map((title) => ({ title }))} />
+      </div></section>
+      <section class="band"><div class="wrap">
+        <div class="section-head"><p class="eyebrow">How it works</p><h2 class="h2">Three steps to a live service</h2></div>
+        <Items layout="steps" items={gs.steps} />
+      </div></section>
+      <section class="band"><div class="wrap">
+        <div class="section-head"><p class="eyebrow">Rollout</p><h2 class="h2">A typical rollout</h2>{gs.rolloutNote && <p class="sub">{gs.rolloutNote}</p>}</div>
+        <Items layout="steps" items={gs.rollout} />
+        <Links links={[{ label: `Plan a pilot of ${p.name}`, href: '/talk-to-us/' }]} />
+      </div></section>
+    </Fragment>
+  )}
+
+  {tab === 'technology' && (
+    <Fragment>
+      <section class="band"><div class="wrap">
+        <div class="section-head"><p class="eyebrow">Architecture</p><h2 class="h2">How {p.name} is put together</h2>{tech.intro && <p class="sub">{tech.intro}</p>}</div>
+        {tech.flow.length > 0 && <Fragment><h3 class="h3">{tech.flowTitle}</h3><Items layout="steps" heading="h4" items={tech.flow} /></Fragment>}
+        <div class="layers">{tech.layers.map((l) => <div class="layer"><h3 class="h3">{l.label}</h3><Items heading="h4" items={l.items} /></div>)}</div>
+        {tech.caption && <p class="note">{tech.caption}</p>}
+      </div></section>
+      <section class="band"><div class="wrap">
+        <div class="section-head"><p class="eyebrow">Features and specifications</p><h2 class="h2">What is in the code today</h2></div>
+        <dl class="facts">{tech.specs.map((s) => <div><dt>{s.title}</dt><dd><Items layout="list" items={s.items.map((title) => ({ title }))} /></dd></div>)}</dl>
+      </div></section>
+      <section class="band"><div class="wrap">
+        <div class="section-head"><p class="eyebrow">Source code</p><h2 class="h2">GitHub repositories</h2><p class="sub">Everything is developed in the open. Read it, run it and send changes back.</p></div>
+        <Items items={tech.repos} />
+        <Links links={[...(p.release.docs ? [{ label: 'Documentation', href: p.release.docs }] : []), { label: 'Releases and support', href: '/releases/' }]} />
+      </div></section>
+      <section class="band"><div class="wrap">
+        <div class="section-head"><p class="eyebrow">Roadmap</p><h2 class="h2">Where {p.name} is heading</h2></div>
+        <Items layout="facts" items={tech.roadmap} />
+      </div></section>
+    </Fragment>
+  )}
+
+  {tab === 'in-action' && (
+    <section class="band"><div class="wrap">
+      <div class="section-head"><p class="eyebrow">{p.name} in action</p><h2 class="h2">Case studies, coverage and demos</h2></div>
+      {p.inAction.map((a) => (
+        <article class="card"><p class="kind">{a.kind} · {a.date}</p><h3>{a.title}</h3><p>{a.text}</p><Links links={a.links} /></article>
+      ))}
+    </div></section>
+  )}
+</Base>

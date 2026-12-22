@@ -1,0 +1,61 @@
+---
+/* Lists that come from the content collections. Add a new block here and in src/content.config.ts. */
+import { getCollection, render } from 'astro:content';
+import Icon from './Icon.astro';
+import Items from './Items.astro';
+import Links from './Links.astro';
+import People from './People.astro';
+import { EMAIL, GITHUB, livePages, sortedProducts, url } from '../lib/site';
+interface Props { name: string }
+const { name } = Astro.props;
+
+const products = await sortedProducts();
+const solutions = await Promise.all(
+  (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order).map(async (s) => ({ s, Text: (await render(s)).Content })),
+);
+const news = (await getCollection('news', ({ data }) => import.meta.env.DEV || !data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const projects = (await livePages()).filter((p) => p.data.project).sort((a, b) => a.data.project!.order - b.data.project!.order);
+const day = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const productName = (id: string) => products.find((p) => p.id === id)?.data.name;
+---
+{name === 'products' && <Items items={products.map((p) => ({ title: p.data.name, text: p.data.summary, href: `/products/${p.id}/` }))} />}
+
+{name === 'solutions' && solutions.map(({ s, Text }) => (
+  <article class="solution" id={s.id}>
+    <div>
+      <p class="eyebrow">{s.data.name}</p>
+      <h2 class="h2">{s.data.title}</h2>
+      <div class="prose"><Text />{s.data.proof && <p><strong>{s.data.proof}</strong></p>}</div>
+      <Links links={[{ label: `Explore ${productName(s.data.product)}`, href: `/products/${s.data.product}/` }, { label: 'Talk to us', href: '/talk-to-us/' }]} />
+    </div>
+    <div class="card"><h3>What you get</h3><Items layout="list" items={s.data.points.map((title) => ({ title }))} /></div>
+  </article>
+))}
+
+{name === 'news' && <Items items={news.map(({ data: n }) => ({ label: [n.kind, n.source, day(n.date)].filter(Boolean).join(' · '), title: n.title, href: n.url }))} />}
+
+{name === 'releases' && (
+  <ul class="grid">{products.map(({ id, data: p }) => (
+    <li class="card">
+      <h3><a href={url(`/products/${id}/`)}>{p.name}</a></h3>
+      <p class="kind">{p.release.version ? `${p.release.version} · ${p.release.date}` : 'First tagged release roadmapped'}</p>
+      <p>{p.release.status}</p>
+      <p class="p-links">
+        {p.release.docs && <a href={p.release.docs}>Documentation</a>}
+        <a href={p.release.url}>{p.release.version ? 'Release notes' : 'Source code'}</a>
+      </p>
+    </li>
+  ))}</ul>
+)}
+
+{(name === 'leadership' || name === 'fellows' || name === 'trustees' || name === 'directors') && <People group={name} />}
+
+{name === 'projects' && <Items items={projects.map((p) => ({ label: p.data.project!.years, title: p.data.title, text: p.data.project!.card, href: `/${p.id}/` }))} />}
+
+{name === 'contact' && (
+  <dl class="facts">
+    <div><dt>Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
+    <div><dt>Office</dt><dd>Lanka Software Foundation<br />6th Floor, 105 Bauddhaloka Mawatha<br />Colombo 04, Sri Lanka</dd></div>
+    <div><dt>GitHub</dt><dd><a href={GITHUB}>github.com/LSFLK<Icon name="ext" /></a></dd></div>
+  </dl>
+)}

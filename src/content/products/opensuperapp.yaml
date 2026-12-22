@@ -1,0 +1,133 @@
+name: OpenSuperApp
+order: 4
+summary: One app, one sign-in, many services
+github: https://github.com/opensuperapp
+chips:
+  - Apache-2.0
+  - In active development
+  - First release roadmapped, shipping soon
+hero:
+  title: One app for every service.
+  sub: 'An open source super app framework: one host app, one sign-in, and services delivered as micro-apps.'
+why:
+  - Citizens should not need a different app, and a different password, for every agency.
+  - OpenSuperApp gives an institution or community one host app that handles sign-in, navigation and updates. Each service ships as a micro-app that its own team builds and releases on its own schedule.
+capabilities:
+  - title: One app, many services
+    text: Micro-apps run inside one container app that people install once.
+    insteadOf: A separate app to find, install and update for every agency.
+  - title: Sign in once
+    text: Single sign-on with access tokens passed to each micro-app, using any OpenID Connect provider.
+    insteadOf: A new account and password for each service.
+  - title: Teams ship independently
+    text: Each micro-app is developed and deployed on its own.
+    insteadOf: One release train that every team waits on.
+  - title: Web skills, mobile reach
+    text: Micro-apps are web applications loaded into the native host.
+    insteadOf: Rebuilding every service natively for each platform.
+  - title: A bridge to the phone
+    text: An event-driven bridge lets micro-apps exchange data with the host and with each other.
+    insteadOf: Isolated apps that cannot share context.
+  - title: Open and extensible
+    text: Apache-2.0, with templates for building new micro-apps.
+    insteadOf: A closed platform that decides which services get in.
+getStarted:
+  tryIt:
+    - title: Build the host app
+      text: The repository explains how to build and run the app and its services.
+      href: https://github.com/opensuperapp/opensuperapp
+    - title: Micro-app templates
+      text: Starting points for building your first micro-app.
+      href: https://github.com/opensuperapp/templates
+  requirements:
+    - An OpenID Connect identity provider, such as ThunderID
+    - A server for the backend services
+    - React Native (Expo) tooling to build the host app
+    - App store accounts to publish it
+  steps:
+    - title: Build the host app
+      text: Brand the container app and build it for your app stores.
+    - title: Connect sign-in
+      text: Point it at your identity provider, so people sign in once.
+    - title: Publish services
+      text: Each team ships its service as a micro-app, on its own schedule.
+  rollout:
+    - title: Proof of concept
+      text: A branded host app with sample micro-apps
+    - title: Pilot
+      text: Two or three real services for one community
+    - title: National scale
+      text: More agencies publish their own micro-apps
+  rolloutNote: Lengths depend on scope.
+technology:
+  layers:
+    - label: On the phone
+      items:
+        - title: Host app
+          text: 'React Native (Expo) container: sign-in, navigation and micro-app lifecycle'
+        - title: Micro-apps
+          text: Web apps loaded in the host, each built and released by its own team
+        - title: Native bridge
+          text: Event-driven topics between micro-apps and the host
+    - label: Platform services
+      items:
+        - title: Core API
+          text: Main API service for the host app and micro-apps
+        - title: Token service
+          text: Issues and passes access tokens to micro-apps
+        - title: Admin portal
+          text: Publish and manage micro-apps
+    - label: Shared services
+      items:
+        - title: Identity provider
+          text: Any OpenID Connect provider, such as ThunderID
+        - title: Observability
+          text: Prometheus, Grafana and Jaeger
+  caption: Micro-app templates live in opensuperapp/templates; extensions and external services in LSFLK/superapp-mobile-x.
+  specs:
+    - title: Host app
+      items:
+        - React Native (Expo) with Redux
+        - Handles authentication, navigation and the micro-app lifecycle
+    - title: Micro-apps
+      items:
+        - Web apps loaded in WebViews
+        - Independently developed and deployed
+        - Templates and boilerplates for new micro-apps
+    - title: Bridge
+      items:
+        - Event-driven communication over topics
+    - title: Identity
+      items:
+        - Single sign-on and access-token propagation
+        - Any OpenID Connect provider; OAuth 2.0 and JWT token service
+    - title: Operations
+      items:
+        - Admin portal (React) for micro-apps
+        - Prometheus, Grafana and Jaeger
+    - title: Status
+      items:
+        - In active development; first release roadmapped and shipping soon
+        - Apache-2.0
+  repos:
+    - title: opensuperapp/opensuperapp
+      text: 'Super app: React Native front end, backend services'
+      href: https://github.com/opensuperapp/opensuperapp
+    - title: opensuperapp/templates
+      text: Templates and boilerplates for micro-apps
+      href: https://github.com/opensuperapp/templates
+    - title: LSFLK/superapp-mobile
+      text: Mobile app, backend services, admin portal, observability
+      href: https://github.com/LSFLK/superapp-mobile
+    - title: LSFLK/superapp-mobile-x
+      text: Extensions, external services and micro-apps
+      href: https://github.com/LSFLK/superapp-mobile-x
+  roadmap:
+    - title: Roadmapped
+      text: First tagged release, shipping soon.
+    - title: Roadmapped
+      text: Public roadmap and first pilot community, coming soon.
+release:
+  status: In active development; shipping soon
+  url: https://github.com/opensuperapp/opensuperapp
+inAction: []

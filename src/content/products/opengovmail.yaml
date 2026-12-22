@@ -1,0 +1,274 @@
+name: OpenGovMail
+order: 3
+summary: Sovereign email and collaboration for government and enterprise
+github: https://github.com/OpenGovMail
+chips:
+  - Apache-2.0
+  - v0.6.1 · pre-1.0
+  - One Helm chart
+hero:
+  title: An Email Solution You Host, Control and Own
+  sub: Email, calendars, shared folders, document editing, chat and video calls on servers you control, with one login and no licence fees. For governments and enterprises.
+why:
+  - 'Official email is not ordinary email. For a government it is the working record of the state: cabinet papers, tender evaluations, legal advice and the personal details of citizens. For a bank, a hospital group or a conglomerate it holds contracts, board papers and customer data.'
+  - 'Yet most organisations now choose between ageing mail servers that have run out of security fixes and a cloud service abroad, where another country’s law can order the provider to hand over data wherever it is stored. For sensitive email, sovereignty comes down to one question: who holds the keys?'
+  - OpenGovMail puts the keys with the organisation that owns the mail. It is a complete email and office system that runs inside your own network, installed from one Helm chart, with every account held in your own identity system. Built first for government, it serves any enterprise the same way. Mailboxes follow roles as well as people, so when someone moves on, the office’s correspondence stays with the office.
+capabilities:
+  - title: Your servers, your jurisdiction
+    text: Mail, keys and logs stay on infrastructure you run.
+    insteadOf: Cloud mail held under a foreign jurisdiction.
+  - title: No per-user licence fees
+    text: Apache-2.0 code. Your costs are hosting, hardware and support time.
+    insteadOf: Per-seat subscriptions that rise every year.
+  - title: Mailboxes that follow the role
+    text: Role mailboxes such as director@ are tied to organisational roles, so correspondence stays at handover.
+    insteadOf: Mail that leaves with the person.
+  - title: One identity for mail, files and chat
+    text: ThunderID holds every account; groups and roles come from the same directory.
+    insteadOf: A separate login and directory for each tool.
+  - title: Many organisations on one install
+    text: Each organisation unit, whether an agency, a subsidiary or a department, gets its own mail domains, with no paid tier for it.
+    insteadOf: A separate system, or a premium tier, per organisation.
+  - title: Attachments stored once
+    text: A circular sent to 500 staff is stored once in your own object storage.
+    insteadOf: A copy of every attachment in every mailbox.
+  - title: Open to inspection
+    text: Your security teams can read, scan and build every line.
+    insteadOf: A black box you have to trust.
+  - title: No lock-in
+    text: Open standards that every mainstream mail and calendar app understands. If an agency ever leaves, its data leaves with it.
+    insteadOf: Proprietary formats that make leaving expensive.
+sections:
+  - id: suite
+    eyebrow: Holistic collaboration suite
+    title: One login, six services
+    intro: Everything opens with one government login, and every service runs on servers the government controls. Mail is always on; switch on the rest when you need it.
+    items:
+      - title: Email
+        text: 'Read and send in the apps people already use: classic Outlook, Thunderbird or the phone’s mail app.'
+      - title: Calendars
+        text: Book meetings and see when colleagues are free, in the browser, on phones and in Thunderbird.
+      - title: Shared folders
+        text: Teams keep and exchange files in one place, on Nextcloud.
+      - title: Document editing
+        text: Several people edit the same Word, Excel or PowerPoint file at once, in the browser, with Collabora Online.
+      - title: Chat
+        text: Matrix chat in the Element apps, with end-to-end encryption for private chats.
+      - title: Video calls
+        text: Nextcloud Talk for small meetings, and LiveKit calls from chat.
+  - id: what-you-keep
+    eyebrow: Why it matters
+    title: What your organisation keeps with OpenGovMail
+    intro: Ownership, cost and jurisdiction decide whether a mail system serves the organisation that depends on it.
+    layout: facts
+    items:
+      - title: Who owns the software
+        text: 'Open source under Apache 2.0: you can use, change and keep it'
+      - title: Licence fees
+        text: None, for any number of mailboxes
+      - title: Where the email is kept
+        text: On servers you control
+      - title: Whose law covers it
+        text: The country’s own law
+      - title: When someone changes role
+        text: Mail sent to the role stays with the role, for whoever takes it on next
+      - title: Chat, shared folders, video calls
+        text: Included, at no extra cost
+      - title: Mail apps
+        text: Standard IMAP and SMTP, so desktop and phone mail apps connect directly; calendars and contacts over CalDAV and CardDAV
+      - title: Phones
+        text: Standard email and calendar accounts on any phone
+      - title: Support
+        text: LSF, and any local company that learns it
+      - title: Track record
+        text: New (version 0.6, November 2026), built from long-proven parts
+    note: 'OpenGovMail still costs something to run: the servers and the people who look after them. The difference is that this money stays in the country.'
+  - id: for-staff
+    eyebrow: For staff
+    title: What changes for staff
+    intro: For most officers, very little changes.
+    layout: list
+    items:
+      - title: 'Email stays in the app they know: classic Outlook on the desk, the mail app on the phone.'
+      - title: They sign in once, with their official address and password.
+      - title: Calendars open in the browser, and on phones and in Thunderbird after a one-time setup. Outlook needs a small add-in.
+      - title: Chat happens in the Element app, and video calls in Nextcloud Talk.
+      - title: Files and documents open in the browser, where several people can edit at once.
+      - title: Mail apps connect straight to the organisation’s own server, so mail never passes through anyone else’s cloud.
+  - id: on-the-roadmap
+    title: What’s on the roadmap
+    layout: list
+    items:
+      - title: Delegated calendars, and server-side rules and out-of-office replies for mail apps, are roadmapped and planned to ship soon.
+      - title: Self-service sign-in to role mailboxes is roadmapped and planned to ship soon.
+      - title: Built-in backups and record-retention rules are roadmapped and planned to ship soon.
+      - title: Larger group video calls are roadmapped and planned to ship soon.
+  - id: moving
+    eyebrow: Making the move
+    title: How an agency moves to OpenGovMail
+    intro: Each step uses proven, standard tools, and a dedicated migration tool is roadmapped. LSF helps every agency plan its move.
+    layout: steps
+    items:
+      - title: Start with a pilot
+        text: Set up OpenGovMail and move one division first.
+      - title: Copy the mailboxes
+        text: Standard email-copying tools move each person’s mailbox from the current system over IMAP.
+      - title: Bring calendars and contacts
+        text: Export them from the current system as standard calendar and contact files.
+      - title: Import old archives
+        text: Bring older archives across with free conversion tools, or drag them into the new account.
+      - title: Switch over
+        text: When the pilot group is happy, point the email domain at OpenGovMail and move everyone.
+  - id: three-questions
+    title: Start with three questions
+    layout: list
+    items:
+      - title: When do the support and licences for our current mail system run out?
+      - title: Where must our official records be kept?
+      - title: How many people, roles and teams need an address?
+    links:
+      - label: Talk to us
+        href: /talk-to-us/
+getStarted:
+  tryIt:
+    - title: Quickstart
+      text: A working install on a single-node k3s cluster.
+      href: https://opengovmail.github.io/OpenGovMail/docs/quickstart
+    - title: Installation guide
+      text: Everything needed for a full deployment.
+      href: https://opengovmail.github.io/OpenGovMail/docs/installation-guide
+  requirements:
+    - 'A 64-bit (amd64) Linux server: 4 GB of memory for mail alone, more for the collaboration apps'
+    - Kubernetes (tested on single-node k3s) and Helm
+    - A static public IP address with reverse DNS (PTR), and port 25 open
+    - A domain whose DNS you control, with MX, SPF, DKIM and DMARC records
+    - TLS certificates from any ACME provider or your own CA
+  steps:
+    - title: Install
+      text: One Helm chart deploys the mail system on your own cluster.
+    - title: Set up the directory
+      text: Create organisation units, mail domains, groups and roles in ThunderID.
+    - title: Move people across
+      text: Copy existing mailboxes over standard IMAP; an automated migration tool is roadmapped and shipping soon.
+  rollout:
+    - title: Scope and security review
+      text: Agree the pilot unit, the requirements and your code review
+      label: Month 1
+    - title: Hardening and test install
+      text: Harden and configure the product in an isolated test environment
+      label: Months 2–3
+    - title: Pilot live
+      text: One unit’s mail, running alongside the existing system
+      label: Month 4
+    - title: Review
+      text: Measure, accredit and decide on a wider rollout
+      label: Month 6
+  rolloutNote: Indicative, from LSF’s pilot proposal for OpenGovMail
+technology:
+  intro: Mail is the core and always on. The collaboration apps are optional and switched on in Helm values. Every service signs in through ThunderID and runs on servers you control.
+  flowTitle: How a message travels
+  flow:
+    - title: Arrives
+      text: Mail from another server reaches Postfix over SMTP, where it is filtered for spam and viruses.
+    - title: Delivered
+      text: Postfix hands it to Raven over LMTP, and Raven files it in the right personal, role or group mailbox.
+    - title: Stored once
+      text: The message goes into that mailbox’s own SQLite database. Attachments go to SeaweedFS, stored once however many people receive them.
+    - title: Read
+      text: The user signs in once with ThunderID and reads it in classic Outlook, Thunderbird or a phone mail app, over IMAP.
+    - title: Answered
+      text: The reply goes out through Postfix on port 587, signed with DKIM so other servers can trust it.
+  layers:
+    - label: Clients
+      items:
+        - title: Mail apps
+          text: Thunderbird and phone apps over IMAP (993) and SMTP (587)
+        - title: Web apps
+          text: Nextcloud and Element, with single sign-on
+        - title: Other mail servers
+          text: Mail in and out over SMTP
+    - label: Mail gateway
+      items:
+        - title: Postfix
+          text: Transfers mail in and out
+        - title: OpenDKIM
+          text: Signs outgoing mail
+        - title: Rspamd
+          text: Filters spam; switched on in configuration
+    - label: Mail store and directory
+      items:
+        - title: Raven
+          text: 'LSF’s Go mail store: IMAP, LMTP delivery and SASL authentication'
+        - title: ThunderID
+          text: 'The directory: users, groups, roles and each unit’s mail domains'
+    - label: Storage
+      items:
+        - title: SQLite per mailbox
+          text: Each mailbox is its own small database
+        - title: SeaweedFS
+          text: S3 object storage; each attachment stored once
+  caption: 'Optional, switched on in Helm values: Nextcloud (files, calendars, contacts, Talk), Collabora Online, and Matrix chat on Tuwunel with LiveKit. All of them sign in through ThunderID. Installed from one Helm chart on Kubernetes. Tested on single-node k3s (amd64) with at least 4 GB of memory.'
+  specs:
+    - title: Mail
+      items:
+        - SMTP submission on 587 with SASL; IMAP on 993; LMTP delivery
+        - DKIM signing (since v0.6.0); SPF, DKIM and DMARC; TLS
+    - title: Directory
+      items:
+        - 'ThunderID: organisation units own one or more mail domains'
+        - Group addresses, including nested groups
+        - Role mailboxes, opened by OAuth clients (OAUTHBEARER, XOAUTH2)
+    - title: Storage
+      items:
+        - One SQLite database per mailbox
+        - Attachments de-duplicated by hash in SeaweedFS (S3)
+    - title: Filtering
+      items:
+        - Rspamd, switched on in configuration
+        - ClamAV, run alongside
+    - title: Collaboration (optional)
+      items:
+        - Nextcloud, Collabora Online, Nextcloud Talk
+        - Matrix (Tuwunel) with LiveKit
+    - title: Clients
+      items:
+        - Classic Outlook, Thunderbird and phone mail apps over IMAP and SMTP
+        - Calendars and contacts over CalDAV and CardDAV; Outlook needs a small add-in
+        - Chat in the Element apps over Matrix
+    - title: Install
+      items:
+        - One Helm chart on Kubernetes
+        - Tested on single-node k3s, amd64, 4 GB memory or more
+    - title: Status
+      items:
+        - v0.6.1, 17 Nov 2026; pre-1.0
+  repos:
+    - title: OpenGovMail/OpenGovMail
+      text: 'Core product: Helm chart, configuration and docs'
+      href: https://github.com/OpenGovMail/OpenGovMail
+    - title: OpenGovMail/raven
+      text: Lightweight IMAP server in Go, backed by SQLite
+      href: https://github.com/OpenGovMail/raven
+    - title: OpenGovMail/quicksilver
+      text: React and TypeScript mail client (in development)
+      href: https://github.com/OpenGovMail/quicksilver
+    - title: OpenGovMail/pingmailer
+      text: Self-hosted outbound email with templates
+      href: https://github.com/OpenGovMail/pingmailer
+    - title: OpenGovMail/config
+      text: Configuration files template
+      href: https://github.com/OpenGovMail/config
+  roadmap:
+    - title: '1.0'
+      text: Standards-compliant email.
+    - title: '2.0'
+      text: Calendars, shared drives, document editing, meetings and chat as one product.
+    - title: With pilot partners
+      text: Sender binding, MFA for mail apps, encryption at rest, backups, failover and monitoring.
+release:
+  version: v0.6.1
+  date: 17 Nov 2026
+  status: 'Pre-1.0: Helm chart, with the Raven 0.9 mail store'
+  url: https://github.com/OpenGovMail/OpenGovMail/releases
+  docs: https://opengovmail.github.io/OpenGovMail/
+inAction: []
