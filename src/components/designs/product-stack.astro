@@ -1,0 +1,72 @@
+---
+/* Products in tiers ("groups"), with the priorities they share ("items") underneath. */
+import { getEntry, type CollectionEntry } from 'astro:content';
+import MenuIcon from '../MenuIcon.astro';
+import { url } from '../../lib/site';
+interface Props { section: CollectionEntry<'pages'>['data']['sections'][number] }
+const { section: s } = Astro.props;
+const groups = await Promise.all((s.groups ?? []).map(async (g) => ({
+  ...g,
+  products: await Promise.all(g.products.map(async ({ id, text }) => {
+    const product = await getEntry('products', id);
+    if (!product) throw new Error(`"${s.title}" lists the product "${id}", but src/content/products/${id}.yaml does not exist`);
+    return { id, text, ...product.data };
+  })),
+})));
+---
+<section class="band stack" id={s.id}>
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">{s.eyebrow}</p><h2 class="h2">{s.title}</h2></div>
+    <ul class="rows">
+      {groups.map((g) => (
+        <li class="row">
+          <div class="tier"><p class="tag">{g.label}</p><h3>{g.title}</h3><p>{g.text}</p></div>
+          <ul class:list={['cards', { two: g.products.length > 1 }]}>
+            {g.products.map((p) => (
+              <li><a href={url(`/products/${p.id}/`)}>
+                <span class="tile"><MenuIcon name={p.icon} /></span>
+                <span class="text"><b>{p.name}</b><span>{p.text}</span></span>
+              </a></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+    {s.items && (
+      <div class="priorities">
+        <h3 class="tag">{s.itemsTitle}</h3>
+        <ul>{s.items.map((i) => <li><h4>{i.title}</h4><p>{i.text}</p></li>)}</ul>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .stack { background-image: radial-gradient(var(--line-strong) 1px, transparent 1.2px); background-size: 26px 26px; }
+  .tag { font: 600 .78rem/1.4 var(--font-head); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .rows { position: relative; display: grid; gap: clamp(2rem, 3vw, 2.5rem); }
+  .row { display: grid; gap: 1rem; align-items: center; }
+  .tier { position: relative; display: grid; gap: .3rem; }
+  .tier h3 { font-size: clamp(1.1rem, .6vw + .95rem, 1.35rem); line-height: 1.25; }
+  .tier p:last-child { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+  .cards { display: grid; gap: 1rem; }
+  .cards a { display: flex; align-items: center; gap: 1.1rem; height: 100%; padding: 1.2rem 1.3rem; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--bg); color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
+  .cards a:hover { border-color: var(--head); box-shadow: 0 14px 30px -18px rgb(15 23 42 / .35); transform: translateY(-2px); }
+  .tile { flex: none; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 12px; background: var(--hero); color: var(--hero-head); font-size: 1.35rem; }
+  .text { display: grid; gap: .25rem; min-width: 0; }
+  .text b { font: 600 1.2rem/1.2 var(--font-head); color: var(--head); }
+  .cards a:hover b { color: var(--accent-ink); }
+  .text span { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+  .priorities { margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: clamp(2rem, 4vw, 2.75rem); border-top: 1px solid var(--line-strong); }
+  .priorities ul { display: grid; gap: 1.75rem 1.5rem; margin-top: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .priorities li { display: grid; gap: .5rem; align-content: start; padding-top: 1.1rem; border-top: 2px solid var(--accent); }
+  .priorities h4 { font-size: 1.1rem; line-height: 1.3; }
+  .priorities p { color: var(--muted); font-size: .95rem; line-height: 1.55; }
+  @media (min-width: 640px) { .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) {
+    .row { grid-template-columns: minmax(200px, .55fr) minmax(0, 1.45fr); gap: 3rem; }
+    .tier { padding-left: 2.6rem; }
+    .tier::before { content: ""; position: absolute; left: 0; top: 50%; width: .8rem; height: .8rem; margin-top: -.4rem; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 4px var(--bg); }
+    .rows::before { content: ""; position: absolute; left: calc(.4rem - 1px); top: 3.5rem; bottom: 3.5rem; width: 2px; background: var(--line-strong); }
+  }
+</style>
