@@ -114,11 +114,14 @@ main > .band:nth-of-type(odd) { background: var(--band); --card: var(--card-on-b
 
 /* Page hero */
 .phero { background: var(--hero) radial-gradient(ellipse 45% 70% at 82% 35%, rgb(56 108 180 / .28), transparent 70%); color: var(--hero-ink); }
-.phero > .wrap { display: grid; gap: 1.1rem; padding-block: clamp(3.5rem, 7vw, 6rem); }
+.hero-text { display: grid; gap: 1.1rem; }
+.phero > .wrap { padding-block: clamp(3.5rem, 7vw, 6rem); }
 .phero .eyebrow { color: var(--hero-accent); }
 .phero h1 { max-width: 24ch; color: var(--hero-head); font-size: clamp(2.1rem, 2vw + 1.3rem, 2.875rem); line-height: 1.08; letter-spacing: -.028em; }
 .phero.big h1 { max-width: 16ch; font-size: clamp(2.4rem, 2.6vw + 1.3rem, 3.75rem); }
-.phero.big > .wrap { padding-block: clamp(4.5rem, 10vw, 8.5rem); }
+.phero.big .sub { color: var(--hero-head); font-size: clamp(1.1rem, .5vw + 1rem, 1.3rem); }
+.with-art { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 900px) { .with-art { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }
 .phero .tagline { max-width: 32ch; color: var(--hero-head); font: 600 clamp(1.25rem, 1vw + 1rem, 1.6rem)/1.25 var(--font-head); }
 .phero .sub { color: var(--hero-ink); }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
