@@ -26,8 +26,15 @@ const section = z
     title: z.string().optional(),
     intro: z.string().optional(),
     paragraphs: z.array(z.string()).optional(),
+    /* A full design: the file name of a component in src/components/designs. Without it, the plain layout is used. */
+    design: z.string().optional(),
     layout: z.enum(['cards', 'steps', 'list', 'facts']).default('cards'),
     items: z.array(item).optional(),
+    itemsTitle: z.string().optional(),
+    /* Products in named groups, for the stack design */
+    groups: z
+      .array(z.object({ label: z.string(), title: z.string(), text: z.string(), products: z.array(z.object({ id: z.string(), text: z.string() }).strict()) }).strict())
+      .optional(),
     links: z.array(link).optional(),
     note: z.string().optional(),
     block: z
@@ -152,6 +159,8 @@ const pages = defineCollection({
           title: z.string(),
           sub: z.string().optional(),
           links: z.array(link).default([]),
+          /* Labels for the moving network beside the title */
+          network: z.array(z.string()).optional(),
           live: z.object({ text: z.string(), href: z.string() }).strict().optional(),
         })
         .strict(),
