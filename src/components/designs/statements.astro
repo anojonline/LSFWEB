@@ -1,0 +1,24 @@
+---
+/* Short statements side by side. A blank line in an item's text starts a new paragraph. */
+import type { CollectionEntry } from 'astro:content';
+interface Props { section: CollectionEntry<'pages'>['data']['sections'][number] }
+const { section: s } = Astro.props;
+---
+<section class="band" id={s.id}>
+  <div class="wrap">
+    <h2 class="eyebrow">{s.title}</h2>
+    <ul>
+      {s.items?.map((i) => <li><h3>{i.title}</h3>{i.text?.trim().split(/\n\s*\n/).map((p) => <p>{p}</p>)}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .eyebrow { font-size: .875rem; }
+  ul { display: grid; gap: 2rem clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.5rem; }
+  @media (min-width: 860px) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  li { display: grid; gap: .75rem; align-content: start; padding-top: 1.1rem; border-top: 2px solid var(--accent); }
+  h3 { max-width: 18ch; font-size: 1.3rem; line-height: 1.25; letter-spacing: -.01em; }
+  p { color: var(--muted); line-height: 1.6; }
+  p:last-child:not(:nth-child(2)) { color: var(--head); font-weight: 500; }
+</style>

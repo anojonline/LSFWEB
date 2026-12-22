@@ -1,0 +1,74 @@
+---
+/* The latest news in a row that scrolls sideways once there are more cards than fit */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Icon from '../Icon.astro';
+import Links from '../Links.astro';
+interface Props { section: CollectionEntry<'pages'>['data']['sections'][number] }
+const { section: s } = Astro.props;
+const news = (await getCollection('news', ({ data }) => import.meta.env.DEV || !data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 6);
+const day = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+<section class="band" id={s.id}>
+  <div class="wrap">
+    <div class="top">
+      <div><p class="eyebrow">{s.eyebrow}</p><h2 class="h2">{s.title}</h2></div>
+      <div class="arrows" hidden>
+        <button type="button" data-step="-1" aria-label="Previous news"><Icon name="arrow" /></button>
+        <button type="button" data-step="1" aria-label="More news"><Icon name="arrow" /></button>
+      </div>
+    </div>
+    <ul class:list={['row', { single: news.length === 1 }]}>
+      {news.map(({ data: n }) => (
+        <li>
+          <a href={n.url}>
+            <span class="thumb" aria-hidden="true">{n.source ?? n.kind}</span>
+            <span class="body">
+              <span class="meta"><span class="kind">{n.kind}</span><span>{[n.source, day(n.date)].filter(Boolean).join(' · ')}</span></span>
+              <b>{n.title}</b>
+              <span class="go">Read more<Icon name="ext" /></span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    {s.links && <Links links={s.links} />}
+  </div>
+</section>
+
+<style>
+  .top { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
+  .h2 { margin-top: .9rem; }
+  .arrows { display: flex; gap: .5rem; }
+  .arrows[hidden] { display: none; }
+  .arrows button { display: grid; place-items: center; width: 44px; height: 44px; border: 1.5px solid var(--line-strong); border-radius: 50%; color: var(--head); }
+  .arrows button:hover { border-color: var(--head); }
+  .arrows button:first-child :global(.ic) { transform: rotate(180deg); }
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 400px); gap: 1rem; padding: 3px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  .row li { scroll-snap-align: start; }
+  .row a { display: grid; grid-template-rows: auto 1fr; height: 100%; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--card); color: inherit; text-decoration: none; transition: border-color .15s; }
+  .row a:hover { border-color: var(--head); }
+  .thumb { display: grid; place-items: center; min-height: 150px; padding: 1.5rem; background: var(--hero) radial-gradient(var(--hero-line) 1px, transparent 1.2px) 0 0 / 18px 18px; color: var(--hero-head); font: 600 1.35rem/1.2 var(--font-head); text-align: center; }
+  .body { display: grid; gap: .7rem; align-content: start; padding: 1.35rem; }
+  .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; color: var(--muted); font-size: .82rem; }
+  .body b { color: var(--head); font: 600 1.125rem/1.35 var(--font-head); }
+  .row a:hover b { color: var(--accent-ink); }
+  .single { grid-auto-columns: 100%; }
+  @media (min-width: 760px) {
+    .single a { grid-template: none / minmax(0, 2fr) minmax(0, 3fr); }
+    .single .body { align-content: center; padding: clamp(1.75rem, 4vw, 3rem); }
+    .single b { font-size: 1.5rem; }
+    .single .thumb { min-height: 240px; }
+    .single .meta { justify-content: start; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.arrows').forEach((arrows) => {
+    const row = arrows.closest('section')!.querySelector<HTMLElement>('.row')!;
+    new ResizeObserver(() => { arrows.hidden = row.scrollWidth <= row.clientWidth + 1; }).observe(row);
+    arrows.addEventListener('click', (e) => {
+      const step = (e.target as Element).closest('button')?.dataset.step;
+      if (step) row.scrollBy({ left: Number(step) * row.clientWidth * 0.9, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  });
+</script>
