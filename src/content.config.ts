@@ -42,6 +42,10 @@ const section = z
       .strict()
       .optional(),
     note: z.string().optional(),
+    /* For the readiness design */
+    levels: z.array(z.object({ title: z.string(), text: z.string(), agency: z.string(), bridge: z.string(), how: z.string() }).strict()).optional(),
+    /* For the fallback-source design: the authoritative source first, then the fallback */
+    masterSchema: z.object({ field: z.string(), sources: z.array(z.string()).min(2) }).strict().optional(),
     block: z
       .enum(['products', 'solutions', 'news', 'releases', 'leadership', 'fellows', 'trustees', 'directors', 'projects', 'contact'])
       .optional(),
