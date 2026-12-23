@@ -1,0 +1,299 @@
+---
+/* Stories about a message travelling through OpenGovMail, in a plain and a technical version.
+   The stories are in the content file. Each step lists the parts it lights up ("parts") and the
+   connections the message takes ("route"; a minus sign means backwards), using the names below. */
+import type { CollectionEntry } from 'astro:content';
+import Icon from '../Icon.astro';
+interface Props { section: CollectionEntry<'pages'>['data']['sections'][number] }
+const { section: s } = Astro.props;
+const stories = s.stories;
+if (!stories) throw new Error('The message-flow design needs "stories" in the content file');
+
+type Pair = [plain: string, technical: string];
+interface Part { title: Pair; text: Pair; lsf?: boolean; optional?: boolean; columns?: number; chips?: [id: string, ...Pair, optional?: boolean][] }
+const parts: Record<string, Part> = {
+  senders: { title: ['Senders', 'External MTAs'], text: ['Other mail servers', 'Any SMTP server'] },
+  apps: { title: ['Mail apps', 'IMAP clients'], text: ['Phone or computer', 'IMAP 993 · SMTP 587'] },
+  browser: { title: ['Browser', 'Web apps'], text: ['Files and chat', 'OIDC sign-in'] },
+  gateway: { title: ['Mail gateway', 'Postfix'], text: ['Receives and sends', 'SMTP 25 · 587'], chips: [['dkim', 'Signs outgoing mail', 'OpenDKIM signing'], ['spam', 'Spam filter', 'Rspamd milter', true]] },
+  raven: { title: ['Raven mail store', 'Raven'], text: ['Keeps every mailbox', 'IMAP · LMTP · SASL'], lsf: true },
+  storage: {
+    title: ['Mailboxes', 'Storage'], text: ['One per person, plus office roles', 'SQLite per mailbox · SeaweedFS'],
+    chips: [['amaya', 'amaya@', 'amaya@ · amaya.db'], ['chathuri', 'chathuri@', 'chathuri@ · chathuri.db'], ['dinesh', 'dinesh@', 'dinesh@ · dinesh.db'], ['director', 'director@ · office role', 'role_director@….db'], ['files', 'Attachments, kept once', 'SeaweedFS (S3) blobs']],
+  },
+  thunderid: { title: ['ThunderID', 'ThunderID'], text: ['Who’s who', 'Identity, directory'], columns: 2, chips: [['people', 'People', 'Users'], ['groups', 'Groups', 'Groups'], ['roles', 'Roles', 'Roles'], ['domains', 'Domains', 'OUs']] },
+  addons: { title: ['Files and chat', 'Add-ons'], text: ['Optional', 'Nextcloud · Tuwunel'], optional: true },
+};
+interface Edge { from: string; to: string; label: Pair; optional?: boolean }
+const edges: Record<string, Edge> = {
+  incoming: { from: 'senders', to: 'gateway', label: ['incoming', 'SMTP 25'] },
+  send: { from: 'apps', to: 'gateway', label: ['send', '587'] },
+  read: { from: 'apps', to: 'raven', label: ['read', 'IMAP 993'] },
+  deliver: { from: 'gateway', to: 'raven', label: ['hand over', 'LMTP · socketmap'] },
+  check: { from: 'raven', to: 'thunderid', label: ['check', 'lookup · auth'] },
+  store: { from: 'raven', to: 'storage', label: ['file', ''] },
+  'sign-in': { from: 'apps', to: 'thunderid', label: ['sign in', 'OAuth'] },
+  open: { from: 'browser', to: 'addons', label: ['open', 'HTTPS'], optional: true },
+  'web-sign-in': { from: 'addons', to: 'thunderid', label: ['sign in', 'OIDC'], optional: true },
+};
+type Box = [x: number, y: number, w: number, h: number];
+interface Layout { name: string; size: [number, number]; pad: number; boxes: Record<string, Box>; paths: Record<string, string>; labels: Record<string, [number, number]> }
+const layouts: Layout[] = [
+  {
+    name: 'wide', size: [960, 540], pad: 14,
+    boxes: { senders: [20, 40, 190, 100], apps: [20, 220, 190, 110], browser: [20, 420, 190, 100], gateway: [300, 40, 230, 140], raven: [300, 240, 230, 140], addons: [300, 420, 230, 100], thunderid: [640, 40, 300, 150], storage: [640, 260, 300, 260] },
+    paths: { send: 'M210 236H360V180', deliver: 'M470 180V240', check: 'M530 252H580V125H640', 'sign-in': 'M190 220V190H255V18H790V40', 'web-sign-in': 'M530 450H610V170H640' },
+    labels: { 'sign-in': [440, 18], send: [250, 236], check: [582, 215], 'web-sign-in': [610, 400], deliver: [470, 210] },
+  },
+  {
+    name: 'tall', size: [412, 980], pad: 12,
+    boxes: { senders: [8, 20, 176, 90], apps: [200, 20, 176, 90], gateway: [8, 170, 176, 140], thunderid: [200, 170, 176, 140], raven: [8, 370, 368, 130], storage: [8, 560, 368, 250], browser: [8, 870, 176, 90], addons: [200, 870, 176, 90] },
+    paths: { send: 'M240 110V140H150V170', read: 'M376 65H388V435H376', 'web-sign-in': 'M376 915H402V240H376' },
+    labels: { read: [340, 356], 'web-sign-in': [348, 842], send: [196, 140], check: [288, 330], open: [192, 858], 'sign-in': [300, 140] },
+  },
+];
+/** A straight line between two boxes that face each other */
+function straight(a: Box, b: Box) {
+  const x0 = Math.max(a[0], b[0]), x1 = Math.min(a[0] + a[2], b[0] + b[2]);
+  if (x1 > x0) {
+    const x = (x0 + x1) / 2, [y0, y1] = a[1] < b[1] ? [a[1] + a[3], b[1]] : [a[1], b[1] + b[3]];
+    return { d: `M${x} ${y0}V${y1}`, mid: [x, (y0 + y1) / 2] };
+  }
+  const y = (Math.max(a[1], b[1]) + Math.min(a[1] + a[3], b[1] + b[3])) / 2, [xa, xb] = a[0] < b[0] ? [a[0] + a[2], b[0]] : [a[0], b[0] + b[2]];
+  return { d: `M${xa} ${y}H${xb}`, mid: [(xa + xb) / 2, y] };
+}
+const drawings = layouts.map((l) => ({
+  ...l,
+  edges: Object.entries(edges).map(([id, e]) => {
+    const line = straight(l.boxes[e.from], l.boxes[e.to]);
+    return { id, ...e, d: l.paths[id] ?? line.d, at: l.labels[id] ?? line.mid };
+  }),
+  parts: Object.entries(parts).map(([id, p]) => {
+    const [x, y, w, h] = l.boxes[id], columns = p.columns ?? 1, cw = (w - l.pad * 2 - (columns - 1) * 8) / columns;
+    return { id, ...p, x, y, w, h, chips: (p.chips ?? []).map(([cid, plain, technical, optional], n) => ({ id: cid, label: [plain, technical], optional, w: cw, x: x + l.pad + (n % columns) * (cw + 8), y: y + 60 + Math.floor(n / columns) * 36 })) };
+  }),
+}));
+
+/* A typing mistake in the content file stops the build */
+const known = new Set([...Object.keys(parts), ...Object.values(parts).flatMap((p) => p.chips?.map(([id]) => id) ?? [])]);
+for (const story of stories) for (const step of story.steps) {
+  for (const p of step.parts) if (!known.has(p)) throw new Error(`Story "${story.name}": there is no part called "${p}"`);
+  for (const r of step.route) if (!(r.replace(/^-/, '') in edges)) throw new Error(`Story "${story.name}": there is no connection called "${r}"`);
+}
+const [first] = stories;
+---
+<section class="band" id={s.id}>
+  <div class="wrap">
+    <div class="section-head"><p class="eyebrow">{s.eyebrow}</p><h2 class="h2">{s.title}</h2><p class="sub">{s.intro}</p></div>
+    <div class="flow" data-stories={JSON.stringify(stories)}>
+      <div class="bar">
+        <div class="stories" role="group" aria-label="Stories">
+          {stories.map((x, n) => <button type="button" data-story={n} aria-pressed={n === 0 ? 'true' : 'false'}>{x.name}</button>)}
+        </div>
+        <button type="button" class="technical" role="switch" aria-checked="false">Technical view<span class="track" aria-hidden="true"></span></button>
+      </div>
+      <div class="stage">
+        <div class="picture">
+          {drawings.map((l) => (
+            <svg class={l.name} viewBox={`0 0 ${l.size.join(' ')}`} role="img" aria-label="Senders, mail apps and the browser connect to the mail gateway, the Raven mail store, ThunderID and mailbox storage. The text beside the picture describes each step.">
+              {l.edges.map((e) => <path class:list={['edge', { optional: e.optional }]} data-edge={e.id} d={e.d} />)}
+              {l.parts.map((p) => (
+                <g>
+                  <g class:list={['part', { lsf: p.lsf, optional: p.optional }]} data-part={p.id}>
+                    <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="14" />
+                    {p.title.map((t, k) => <text class:list={['title', k ? 'tech' : 'plain']} x={p.x + l.pad} y={p.y + 28}>{t}</text>)}
+                    {p.text.map((t, k) => <text class:list={['text', k ? 'tech' : 'plain']} x={p.x + l.pad} y={p.y + 48}>{t}</text>)}
+                    {p.lsf && <g class="badge"><rect x={p.x + p.w - 112} y={p.y + p.h - 38} width="98" height="24" rx="12" /><text x={p.x + p.w - 63} y={p.y + p.h - 21.5} text-anchor="middle">Built by LSF</text></g>}
+                  </g>
+                  {p.chips.map((c) => (
+                    <g class:list={['chip', { optional: c.optional }]} data-part={c.id}>
+                      <rect x={c.x} y={c.y} width={c.w} height="30" rx="8" />
+                      {c.label.map((t, k) => <text class={k ? 'tech' : 'plain'} x={c.x + 9} y={c.y + 20}>{t}</text>)}
+                    </g>
+                  ))}
+                </g>
+              ))}
+              {l.edges.map((e) => <g class="label" data-label={e.id}>{e.label.map((t, k) => t && <text class={k ? 'tech' : 'plain'} x={e.at[0]} y={e.at[1] + 4} text-anchor="middle">{t}</text>)}</g>)}
+              <circle class="dot" r="8" visibility="hidden" />
+            </svg>
+          ))}
+          <ul class="legend"><li><i class="active"></i>Active in this step</li><li><i class="by-lsf"></i>Built by LSF</li><li><i class="dashed"></i>Optional, switched on when needed</li></ul>
+        </div>
+        <div class="panel">
+          <p class="who">{first.who}</p>
+          <p class="count">Step 1 of {first.steps.length}</p>
+          <p class="caption" aria-live="polite">{first.steps[0].text}</p>
+          <div class="controls" hidden>
+            <button type="button" class="prev" aria-label="Previous step"><Icon name="arrow" /></button>
+            <button type="button" class="play">Play</button>
+            <button type="button" class="next" aria-label="Next step"><Icon name="arrow" /></button>
+          </div>
+          <ol class="numbers" hidden>{Array.from({ length: Math.max(...stories.map((x) => x.steps.length)) }, (_, n) => <li hidden={!first.steps[n]}><button type="button" aria-label={`Step ${n + 1}`}>{n + 1}</button></li>)}</ol>
+        </div>
+      </div>
+    </div>
+    {s.note && <p class="note">{s.note}</p>}
+  </div>
+</section>
+
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-bottom: 1rem; }
+  .stories { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .stories button { min-height: 44px; padding: .5rem 1rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--bg); color: var(--head); font: 600 .95rem/1.2 var(--font-head); }
+  .stories button:hover { border-color: var(--head); }
+  .stories button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .technical { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; color: var(--head); font-weight: 500; }
+  .track { position: relative; width: 2.6rem; height: 1.45rem; border-radius: 1rem; background: var(--faint); transition: background-color .15s; }
+  .track::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--bg); transition: transform .15s; }
+  [aria-checked="true"] .track { background: var(--blue-ink); }
+  [aria-checked="true"] .track::after { transform: translateX(1.15rem); }
+
+  .stage { display: grid; gap: 1.25rem; align-items: start; }
+  @media (min-width: 1000px) { .stage { grid-template-columns: minmax(0, 1fr) 330px; } }
+  @media (max-width: 999px) { .panel { order: -1; } }
+  .picture { container-type: inline-size; padding: .75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  svg.wide, svg.tall { width: 100%; height: auto; margin-inline: auto; }
+  svg.wide { display: none; }
+  svg.tall { display: block; max-width: 460px; }
+  @container (min-width: 640px) { svg.wide { display: block; } svg.tall { display: none; } }
+
+  .flow:not([data-technical]) .tech, .flow[data-technical] .plain { display: none; }
+  .edge { fill: none; stroke: var(--line-strong); stroke-width: 2; transition: stroke .3s; }
+  .optional.edge { stroke-dasharray: 6 5; }
+  .part > rect { fill: var(--bg); stroke: var(--line-strong); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+  .part.lsf > rect { stroke: var(--blue); }
+  .part.optional > rect { stroke-dasharray: 7 5; }
+  .title { fill: var(--head); font: 600 17px var(--font-head); }
+  .text { fill: var(--muted); font: 400 14px var(--font-body); }
+  .chip rect { fill: var(--card); stroke: var(--line-strong); transition: fill .3s, stroke .3s; }
+  .chip.optional rect { stroke-dasharray: 4 3; }
+  .chip text { fill: var(--head); font: 500 14px var(--font-body); }
+  .badge rect { fill: var(--blue-ink); }
+  .badge text { fill: var(--bg); font: 600 12.5px var(--font-head); }
+  .label text { fill: var(--muted); stroke: var(--card); stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; font: 500 13.5px var(--font-body); }
+  .edge.on { stroke: var(--accent); stroke-width: 3.5; }
+  .part.on > rect { stroke: var(--accent); stroke-width: 3; }
+  .chip.on rect { fill: var(--accent); stroke: var(--accent); }
+  .chip.on text { fill: var(--on-accent); font-weight: 600; }
+  .label.on text { fill: var(--accent-ink); font-weight: 700; }
+  .dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2.5; }
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; padding: .75rem .25rem 0; color: var(--muted); font-size: .875rem; }
+  .legend li { display: inline-flex; align-items: center; gap: .5rem; }
+  .legend i { width: 1.2rem; height: .8rem; border: 2px solid var(--accent); border-radius: 3px; }
+  .legend .by-lsf { border-color: var(--blue); }
+  .legend .dashed { border: 1.5px dashed var(--faint); }
+
+  .panel { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  .who { color: var(--muted); font-size: .9375rem; }
+  .count { margin-top: .75rem; color: var(--accent-ink); font: 600 .875rem/1.4 var(--font-head); }
+  .caption { min-height: 6.6em; margin: .35rem 0 1rem; color: var(--head); font-size: 1.0625rem; line-height: 1.5; }
+  .controls { display: flex; gap: .5rem; }
+  .controls[hidden] { display: none; }
+  .controls button { display: grid; place-items: center; min-width: 48px; min-height: 44px; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--bg); color: var(--head); font: 600 1rem/1 var(--font-head); }
+  .controls button:hover:not(:disabled) { border-color: var(--head); }
+  .controls button:disabled { opacity: .45; cursor: default; }
+  .controls .play { flex: 1; border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .prev :global(.ic) { transform: rotate(180deg); }
+  .numbers { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: 1rem; }
+  .numbers[hidden] { display: none; }
+  .numbers button { width: 44px; height: 44px; border: 1.5px solid transparent; border-radius: 50%; background: var(--well); background-clip: content-box; padding: 4px; color: var(--head); font: 600 .9rem/1 var(--font-head); }
+  .numbers button:hover { border-color: var(--line-strong); }
+  .numbers [aria-current] { background-color: var(--accent); color: var(--on-accent); }
+</style>
+
+<script>
+  interface Step { text: string; technical: string; parts: string[]; route: string[] }
+  interface Story { name: string; who: string; steps: Step[] }
+  const TRAVEL = 950; // milliseconds along each connection
+  const READ = 3600; // pause to read a step before the next one
+
+  document.querySelectorAll<HTMLElement>('.flow').forEach((root) => {
+    const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!;
+    const stories: Story[] = JSON.parse(root.dataset.stories!);
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const play = $<HTMLButtonElement>('.play'), prev = $<HTMLButtonElement>('.prev'), next = $<HTMLButtonElement>('.next'), technical = $('.technical');
+    const items = [...root.querySelectorAll<HTMLElement>('.numbers li')];
+    let story = 0, step = 0, playing = false, frame = 0, timer = 0;
+
+    const steps = () => stories[story].steps;
+    const words = (s: Step) => (root.hasAttribute('data-technical') ? s.technical : s.text);
+    const stop = () => { cancelAnimationFrame(frame); clearTimeout(timer); root.querySelectorAll('.dot').forEach((d) => d.setAttribute('visibility', 'hidden')); };
+    const write = (el: HTMLElement, text: string) => { if (el.textContent !== text) el.textContent = text; };
+
+    function paint() {
+      const { parts, route } = steps()[step];
+      const lines = new Set(route.map((r) => r.replace(/^-/, '')));
+      root.querySelectorAll<SVGElement>('[data-part]').forEach((p) => p.classList.toggle('on', parts.includes(p.dataset.part!)));
+      root.querySelectorAll<SVGElement>('[data-edge]').forEach((e) => e.classList.toggle('on', lines.has(e.dataset.edge!)));
+      root.querySelectorAll<SVGElement>('[data-label]').forEach((e) => e.classList.toggle('on', lines.has(e.dataset.label!)));
+      write($('.who'), stories[story].who);
+      write($('.count'), `Step ${step + 1} of ${steps().length}`);
+      write($('.caption'), words(steps()[step]));
+      items.forEach((li, n) => {
+        const b = li.querySelector('button')!;
+        li.hidden = n >= steps().length;
+        if (n === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      prev.disabled = step === 0;
+      next.disabled = step === steps().length - 1;
+      play.textContent = playing ? 'Pause' : step === steps().length - 1 ? 'Replay' : 'Play';
+    }
+
+    /** Moves the dot along each connection of the step in turn, then calls done */
+    function travel(done: () => void) {
+      const svg = [...root.querySelectorAll<SVGSVGElement>('.picture svg')].find((x) => x.getClientRects().length);
+      const route = steps()[step].route, dot = svg?.querySelector('.dot');
+      if (!svg || !dot || !route.length || still.matches) return done();
+      let leg = 0, began = 0;
+      const move = (now: number) => {
+        began ||= now;
+        const back = route[leg].startsWith('-'), line = svg.querySelector<SVGPathElement>(`[data-edge="${route[leg].replace(/^-/, '')}"]`)!;
+        const x = Math.min(1, (now - began) / TRAVEL), f = x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+        const at = line.getPointAtLength(line.getTotalLength() * (back ? 1 - f : f));
+        dot.setAttribute('transform', `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`);
+        dot.setAttribute('visibility', 'visible');
+        if (x === 1) { began = 0; if (++leg === route.length) return done(); }
+        frame = requestAnimationFrame(move);
+      };
+      frame = requestAnimationFrame(move);
+    }
+
+    function show(n: number) {
+      stop();
+      step = n;
+      paint();
+      travel(() => {
+        if (!playing) return;
+        timer = window.setTimeout(() => {
+          if (step < steps().length - 1) show(step + 1);
+          else { playing = false; paint(); }
+        }, READ);
+      });
+    }
+
+    root.querySelectorAll<HTMLElement>('[data-story]').forEach((b) => b.addEventListener('click', () => {
+      story = Number(b.dataset.story);
+      playing = false;
+      root.querySelectorAll<HTMLElement>('[data-story]').forEach((x) => { x.ariaPressed = String(x === b); });
+      show(0);
+    }));
+    items.forEach((li, n) => li.querySelector('button')!.addEventListener('click', () => { playing = false; show(n); }));
+    prev.addEventListener('click', () => { playing = false; show(step - 1); });
+    next.addEventListener('click', () => { playing = false; show(step + 1); });
+    play.addEventListener('click', () => {
+      if (playing) { playing = false; stop(); paint(); return; }
+      playing = true;
+      show(step === steps().length - 1 ? 0 : step);
+    });
+    technical.addEventListener('click', () => {
+      technical.ariaChecked = String(root.toggleAttribute('data-technical'));
+      paint();
+    });
+    // Rest when scrolled out of view
+    new IntersectionObserver(([entry]) => { if (!entry.isIntersecting && playing) { playing = false; stop(); paint(); } }).observe(root);
+
+    $('.controls').hidden = false;
+    $('.numbers').hidden = false;
+    paint();
+  });
+</script>

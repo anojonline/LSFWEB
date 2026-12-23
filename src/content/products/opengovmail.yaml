@@ -14,6 +14,106 @@ why:
   - 'Official email is not ordinary email. For a government it is the working record of the state: cabinet papers, tender evaluations, legal advice and the personal details of citizens. For a bank, a hospital group or a conglomerate it holds contracts, board papers and customer data.'
   - 'Yet most organisations now choose between ageing mail servers that have run out of security fixes and a cloud service abroad, where another country’s law can order the provider to hand over data wherever it is stored. For sensitive email, sovereignty comes down to one question: who holds the keys?'
   - OpenGovMail puts the keys with the organisation that owns the mail. It is a complete email and office system that runs inside your own network, installed from one Helm chart, with every account held in your own identity system. Built first for government, it serves any enterprise the same way. Mailboxes follow roles as well as people, so when someone moves on, the office’s correspondence stays with the office.
+diagram:
+  id: follow-a-message
+  eyebrow: How it works
+  title: Follow a message through OpenGovMail
+  intro: Pick a story and press play. Switch to the technical view for components and ports.
+  design: message-flow
+  note: People, addresses and domains are examples. Spam filtering, files and chat are switched on for each installation.
+  stories:
+    - name: An email arrives
+      who: A citizen writes to Amaya at the ministry.
+      steps:
+        - text: "A citizen’s email to amaya@example.gov.lk reaches the ministry’s mail gateway."
+          technical: "An outside server connects to Postfix on SMTP port 25."
+          parts: [senders, gateway]
+          route: [incoming]
+        - text: "If switched on, a spam filter checks the message before it is accepted."
+          technical: "Postfix hands the message to Rspamd through a milter. Rspamd is switched on in the Helm values. ClamAV virus scanning runs alongside."
+          parts: [gateway, spam]
+          route: []
+        - text: "The gateway asks: does Amaya work here? The answer comes from ThunderID, the one directory of people. Unknown addresses are turned away."
+          technical: "Postfix queries Raven over socketmap. Raven resolves domain, organisation unit and user in ThunderID. No match means the message is rejected."
+          parts: [gateway, raven, thunderid, domains, people]
+          route: [deliver, check]
+        - text: "The gateway hands the email to Raven, the mail store built by LSF."
+          technical: "Postfix delivers to Raven over LMTP on port 24."
+          parts: [gateway, raven]
+          route: [deliver]
+        - text: "Raven files it in Amaya’s own mailbox. Attachments are kept once in file storage."
+          technical: "Each user has a SQLite mailbox file. Attachments and message parts are stored as blobs in SeaweedFS (S3)."
+          parts: [raven, storage, amaya, files]
+          route: [store]
+        - text: "Amaya opens her mail app. Her password is checked against ThunderID, and the new email appears."
+          technical: "The client logs in over IMAP on 993. Raven checks the password with ThunderID’s direct-auth API, then serves the mailbox."
+          parts: [apps, raven, thunderid, amaya]
+          route: [read, check, -read]
+    - name: Writing to a team
+      who: Bimal emails the whole Finance team.
+      steps:
+        - text: "Bimal writes to finance-group@example.gov.lk and presses Send. His login is checked with ThunderID."
+          technical: "His app submits on port 587. Postfix checks his login through Raven (SASL), which asks ThunderID."
+          parts: [apps, gateway, raven, thunderid, people]
+          route: [send, deliver, check]
+        - text: "The gateway checks that there is a Finance group, then hands the email to Raven."
+          technical: "Postfix checks over socketmap that finance-group@ matches the ThunderID group “finance”, then delivers to Raven over LMTP."
+          parts: [gateway, raven, groups]
+          route: [deliver]
+        - text: "Raven asks ThunderID who is in Finance. The answer: Amaya, Chathuri and Dinesh."
+          technical: "Raven expands the group, including nested groups such as “finance-ops”, and removes duplicates, so no one gets two copies."
+          parts: [raven, thunderid, groups]
+          route: [check, -check]
+        - text: "One copy goes into each person’s own mailbox."
+          technical: "Raven files one copy per member. There is no shared list mailbox."
+          parts: [raven, storage, amaya, chathuri, dinesh]
+          route: [store]
+        - text: "When someone joins or leaves Finance in ThunderID, their mail follows. There is no separate mailing list to keep up to date."
+          technical: "The mail server keeps no list. Membership is read from ThunderID, and answers are cached briefly."
+          parts: [thunderid, groups]
+          route: []
+    - name: Mailboxes that follow the role
+      who: Nimal is the current Director.
+      steps:
+        - text: "Nimal opens the director@ mailbox in his mail app."
+          technical: "The app signs in with OAuth (OAUTHBEARER or XOAUTH2). Role mailboxes do not accept passwords."
+          parts: [apps, raven, director]
+          route: [read]
+        - text: "He signs in to ThunderID as himself, not as “the Director”."
+          technical: "ThunderID issues Nimal a token whose roles claim includes “director”. Multi-factor sign-in can apply here."
+          parts: [apps, thunderid, roles, people]
+          route: [sign-in, -sign-in]
+        - text: "His app shows that proof to Raven."
+          technical: "Raven checks the token’s signature, issuer, audience and expiry."
+          parts: [apps, raven]
+          route: [read]
+        - text: "Raven opens the shared Director mailbox because Nimal holds the Director role. The log records both who he is and the role he used."
+          technical: "The mailbox is stored as role_director@example.gov.lk.db. The audit log records the person and the role."
+          parts: [raven, storage, director]
+          route: [store]
+        - text: "When a new Director takes over, the role moves in ThunderID. Nimal can no longer open the mailbox, and the mail stays with the role for the next Director."
+          technical: "Once the role is revoked, the next token lacks it and Raven refuses access. History stays in the role mailbox."
+          parts: [raven, thunderid, roles, director]
+          route: [check]
+    - name: One login for everything
+      who: Amaya uses files and chat as well as mail.
+      steps:
+        - text: "Amaya opens shared files, her calendar or team chat in the browser. These are optional parts an organisation can switch on."
+          technical: "Optional Helm add-ons: Nextcloud (files, CalDAV and CardDAV, webmail, Talk) with Collabora, and Tuwunel Matrix chat with LiveKit."
+          parts: [browser, addons]
+          route: [open]
+        - text: "Each app sends her to ThunderID to sign in."
+          technical: "OIDC sign-in through ThunderID. Multi-factor sign-in can apply here."
+          parts: [addons, thunderid]
+          route: [web-sign-in]
+        - text: "She is in, with the same account she uses for email."
+          technical: "One ThunderID identity across mail, files and chat."
+          parts: [thunderid, addons, browser, people]
+          route: [-web-sign-in, -open]
+        - text: "Disable an account once in ThunderID and new sign-ins are refused everywhere."
+          technical: "Raven and every OIDC app check ThunderID, so a disabled user cannot start new sessions."
+          parts: [thunderid, people]
+          route: []
 capabilities:
   - title: Your servers, your jurisdiction
     text: Mail, keys and logs stay on infrastructure you run.

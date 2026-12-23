@@ -36,6 +36,10 @@ const section = z
       .array(z.object({ label: z.string(), title: z.string(), text: z.string(), products: z.array(z.object({ id: z.string(), text: z.string() }).strict()) }).strict())
       .optional(),
     links: z.array(link).optional(),
+    /* For the message-flow design. The names to use in parts and route are in message-flow.astro */
+    stories: z
+      .array(z.object({ name: z.string(), who: z.string(), steps: z.array(z.object({ text: z.string(), technical: z.string(), parts: z.array(z.string()), route: z.array(z.string()) }).strict()) }).strict())
+      .optional(),
     note: z.string().optional(),
     block: z
       .enum(['products', 'solutions', 'news', 'releases', 'leadership', 'fellows', 'trustees', 'directors', 'projects', 'contact'])
