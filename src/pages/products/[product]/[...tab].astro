@@ -42,6 +42,7 @@ const label = TABS.find((t) => t.id === tab)!.label;
         <div class="section-head"><p class="eyebrow">The problem it solves</p><h2 class="h2">Why {p.name}</h2></div>
         <div class="prose">{p.why.map((x) => <p>{x}</p>)}</div>
       </div></section>
+      {p.diagram && <Section section={p.diagram} />}
       <section class="band"><div class="wrap">
         <div class="section-head"><p class="eyebrow">Key capabilities</p><h2 class="h2">What you get with {p.name}</h2></div>
         <Items items={p.capabilities} />

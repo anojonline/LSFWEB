@@ -55,6 +55,8 @@ const products = defineCollection({
       chips: z.array(z.string()),
       hero: z.object({ title: z.string(), sub: z.string() }).strict(),
       why: z.array(z.string()),
+      /* Shown right after "why" */
+      diagram: section.optional(),
       capabilities: z.array(item),
       sections: z.array(section).default([]),
       getStarted: z

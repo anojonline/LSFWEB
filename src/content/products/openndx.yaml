@@ -15,6 +15,22 @@ why:
   - A citizen applying for a passport should not have to carry a birth certificate from one office to another. The registry that issued it can answer directly, if the law allows it and the citizen agrees.
   - OpenNDX makes that exchange routine. An app sends one query; OpenNDX checks which fields that app may see, asks the citizen where consent is needed, fetches each field from the agency that holds it and returns one answer. The data stays with the agency that owns it.
   - 'The same exchange works for any group of organisations that must share data under clear rules: the companies of a conglomerate sharing customer data with consent, or banks, insurers and hospitals that need each other’s records.'
+diagram:
+  id: step-by-step
+  eyebrow: In motion
+  title: One exchange, step by step
+  design: ndx-exchange
+  items:
+    - title: One query
+      text: A consumer app asks for the fields it needs, in one request to the Orchestration Engine (OE).
+    - title: Policy check
+      text: The Policy Decision Point (PDP) confirms the app may see each field, and flags fields that need consent.
+    - title: Consent check
+      text: The Consent Engine (CE) checks the citizen’s consent. If it is missing, the citizen approves in the consent portal.
+    - title: Parallel fetch
+      text: The OE asks each provider for only its own fields, all at once.
+    - title: One answer
+      text: The OE merges the fields into one response. The data stays with the providers.
 capabilities:
   - title: Data stays at the source
     text: OpenNDX stores policies, consents and registrations. The records stay with the organisations that hold them.
@@ -41,21 +57,6 @@ capabilities:
     text: Agencies with GraphQL connect directly; others use an adapter, a new API, or a portal to answer on demand.
     insteadOf: Waiting until every agency has modern APIs.
 sections:
-  - id: step-by-step
-    eyebrow: In motion
-    title: One exchange, step by step
-    layout: steps
-    items:
-      - title: One query
-        text: A consumer app asks for the fields it needs, in one request to the Orchestration Engine (OE).
-      - title: Policy check
-        text: The Policy Decision Point (PDP) confirms the app may see each field, and flags fields that need consent.
-      - title: Consent check
-        text: The Consent Engine (CE) checks the citizen’s consent. If it is missing, the citizen approves in the consent portal.
-      - title: Parallel fetch
-        text: The OE asks each provider for only its own fields, all at once.
-      - title: One answer
-        text: The OE merges the fields into one response. The data stays with the providers.
   - id: access
     eyebrow: Access control
     title: Access is controlled field by field
