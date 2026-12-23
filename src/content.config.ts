@@ -24,6 +24,10 @@ const section = z
     id: z.string().optional(),
     eyebrow: z.string().optional(),
     title: z.string().optional(),
+    /* For the message-flow design. The names to use in parts and route are in message-flow.astro */
+    stories: z
+      .array(z.object({ name: z.string(), who: z.string(), steps: z.array(z.object({ text: z.string(), technical: z.string(), parts: z.array(z.string()), route: z.array(z.string()) }).strict()) }).strict())
+      .optional(),
     intro: z.string().optional(),
     paragraphs: z.array(z.string()).optional(),
     /* A full design: the file name of a component in src/components/designs. Without it, the plain layout is used. */
