@@ -36,6 +36,11 @@ const section = z
       .array(z.object({ label: z.string(), title: z.string(), text: z.string(), products: z.array(z.object({ id: z.string(), text: z.string() }).strict()) }).strict())
       .optional(),
     links: z.array(link).optional(),
+    /* For the field-access design: a sample record, and what each setting means */
+    record: z
+      .object({ label: z.string(), fields: z.array(z.object({ name: z.string(), grant: z.boolean(), consent: z.boolean() }).strict()), grant: z.string(), consent: z.string() })
+      .strict()
+      .optional(),
     note: z.string().optional(),
     block: z
       .enum(['products', 'solutions', 'news', 'releases', 'leadership', 'fellows', 'trustees', 'directors', 'projects', 'contact'])
