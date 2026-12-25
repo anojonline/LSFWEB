@@ -99,6 +99,7 @@ const products = defineCollection({
       release: z
         .object({
           version: z.string().optional(), // leave out until the first tagged release
+          versionNote: z.string().optional(), // for a product without one single version
           date: z.string().optional(),
           status: z.string(),
           url: z.url(),

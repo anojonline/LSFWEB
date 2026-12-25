@@ -5,7 +5,7 @@ summary: Sovereign email and collaboration for government and enterprise
 github: https://github.com/OpenGovMail
 chips:
   - Apache-2.0
-  - v0.6.1 · pre-1.0
+  - v0.8.1 · pre-1.0
   - One Helm chart
 hero:
   title: An Email Solution You Host, Control and Own
@@ -133,6 +133,9 @@ capabilities:
   - title: Attachments stored once
     text: A circular sent to 500 staff is stored once in your own object storage.
     insteadOf: A copy of every attachment in every mailbox.
+  - title: Encrypted, off-server backups
+    text: Scheduled backups of mail, attachments, keys and accounts are encrypted, then sent to storage you choose, away from the server.
+    insteadOf: A backup that is lost with the server.
   - title: Open to inspection
     text: Your security teams can read, scan and build every line.
     insteadOf: A black box you have to trust.
@@ -182,7 +185,7 @@ sections:
       - title: Support
         text: LSF, and any local company that learns it
       - title: Track record
-        text: New (version 0.6, November 2026), built from long-proven parts
+        text: New (version 0.8, December 2026), built from long-proven parts
     note: 'OpenGovMail still costs something to run: the servers and the people who look after them. The difference is that this money stays in the country.'
   - id: for-staff
     eyebrow: For staff
@@ -202,7 +205,7 @@ sections:
     items:
       - title: Delegated calendars, and server-side rules and out-of-office replies for mail apps, are roadmapped and planned to ship soon.
       - title: Self-service sign-in to role mailboxes is roadmapped and planned to ship soon.
-      - title: Built-in backups and record-retention rules are roadmapped and planned to ship soon.
+      - title: Record-retention rules are roadmapped and planned to ship soon.
       - title: Larger group video calls are roadmapped and planned to ship soon.
   - id: moving
     eyebrow: Making the move
@@ -313,7 +316,8 @@ technology:
     - title: Mail
       items:
         - SMTP submission on 587 with SASL; IMAP on 993; LMTP delivery
-        - DKIM signing (since v0.6.0); SPF, DKIM and DMARC; TLS
+        - DKIM signing; SPF, DKIM and DMARC; TLS
+        - Automatic setup for Thunderbird and Outlook, switched on in Helm values
     - title: Directory
       items:
         - 'ThunderID: organisation units own one or more mail domains'
@@ -323,6 +327,10 @@ technology:
       items:
         - One SQLite database per mailbox
         - Attachments de-duplicated by hash in SeaweedFS (S3)
+    - title: Backups
+      items:
+        - Daily by default, with restic, to S3-compatible storage you choose; encrypted before they leave
+        - Covers mailboxes, attachments, DKIM keys and accounts, plus files and chat when they are on
     - title: Filtering
       items:
         - Rspamd, switched on in configuration
@@ -340,9 +348,10 @@ technology:
       items:
         - One Helm chart on Kubernetes
         - Tested on single-node k3s, amd64, 4 GB memory or more
+        - OpenGovMail’s own images are signed, with a software bill of materials
     - title: Status
       items:
-        - v0.6.1, 17 Nov 2026; pre-1.0
+        - v0.8.1, 23 Dec 2026; pre-1.0
   repos:
     - title: OpenGovMail/OpenGovMail
       text: 'Core product: Helm chart, configuration and docs'
@@ -365,11 +374,11 @@ technology:
     - title: '2.0'
       text: Calendars, shared drives, document editing, meetings and chat as one product.
     - title: With pilot partners
-      text: Sender binding, MFA for mail apps, encryption at rest, backups, failover and monitoring.
+      text: Sender binding, MFA for mail apps, encryption at rest, failover and monitoring.
 release:
-  version: v0.6.1
-  date: 17 Nov 2026
-  status: 'Pre-1.0: Helm chart, with the Raven 0.9 mail store'
+  version: v0.8.1
+  date: 23 Dec 2026
+  status: 'Pre-1.0: one Helm chart, with the Raven 0.9 mail store, encrypted backups and automatic setup for mail apps'
   url: https://github.com/OpenGovMail/OpenGovMail/releases
   docs: https://opengovmail.github.io/OpenGovMail/
 inAction: []

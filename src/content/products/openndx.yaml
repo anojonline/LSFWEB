@@ -5,7 +5,7 @@ summary: Consent-based data exchange between organisations
 github: https://github.com/OpenNDX
 chips:
   - Apache-2.0
-  - v0.7.0 · pre-1.0
+  - v0.7.1 · pre-1.0
   - 'Live in Sri Lanka: Digital Economy Sandbox'
   - 'Reference: Farajaland demo'
 hero:
@@ -222,7 +222,7 @@ technology:
         - Go services; PostgreSQL
     - title: Status
       items:
-        - v0.7.0, 18 Nov 2026; pre-1.0, so releases may include breaking changes
+        - v0.7.1, 5 Dec 2026; pre-1.0, so releases may include breaking changes
   repos:
     - title: OpenNDX/openndx-core
       text: 'Core product: orchestration, policy, consent, portal backend, CLI'
@@ -249,8 +249,8 @@ inAction:
       - label: openndx-farajaland on GitHub
         href: https://github.com/OpenNDX/openndx-farajaland
 release:
-  version: v0.7.0
-  date: 18 Nov 2026
+  version: v0.7.1
+  date: 5 Dec 2026
   status: Live in Sri Lanka’s Digital Economy Sandbox; pre-1.0, so a release may include breaking changes
   url: https://github.com/OpenNDX/openndx-core/releases
   docs: https://openndx.github.io/openndx/
