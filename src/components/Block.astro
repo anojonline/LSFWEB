@@ -38,11 +38,11 @@ const productName = (id: string) => products.find((p) => p.id === id)?.data.name
   <ul class="grid">{products.map(({ id, data: p }) => (
     <li class="card">
       <h3><a href={url(`/products/${id}/`)}>{p.name}</a></h3>
-      <p class="kind">{p.release.version ? `${p.release.version} · ${p.release.date}` : 'First tagged release roadmapped'}</p>
+      <p class="kind">{p.release.version ? `${p.release.version} · ${p.release.date}` : p.release.versionNote ?? 'First tagged release roadmapped'}</p>
       <p>{p.release.status}</p>
       <p class="p-links">
         {p.release.docs && <a href={p.release.docs}>Documentation</a>}
-        <a href={p.release.url}>{p.release.version ? 'Release notes' : 'Source code'}</a>
+        <a href={p.release.url}>{p.release.version ? 'Release notes' : p.release.versionNote ? 'Released versions' : 'Source code'}</a>
       </p>
     </li>
   ))}</ul>
